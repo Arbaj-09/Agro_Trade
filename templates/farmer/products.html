@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Products - Farmer Portal - AgroTrade{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="bi bi-house me-1"></i>Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Farmer Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">My Listed Products</li>
+        </ol>
+    </nav>
+
+    <!-- Header Section -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+        <div>
+            <h1 class="display-6 fw-bold brand-font mb-1">My Produce Catalog</h1>
+            <p class="text-muted small mb-0">Manage and update your available harvests listed for direct buyers.</p>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <a href="{% url 'farmer_product_add' %}" class="btn btn-agro-primary">
+                <i class="bi bi-plus-circle-fill me-1"></i> Add New Produce
+            </a>
+        </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="agro-card p-3 mb-4 shadow-sm">
+        <form method="GET" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" class="form-control" placeholder="Search crops by name or keyword..." value="{{ search_query }}">
+                </div>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-agro-primary btn-sm px-3">
+                    Search
+                </button>
+            </div>
+            {% if search_query %}
+            <div class="col-auto">
+                <a href="{% url 'farmer_products' %}" class="btn btn-outline-secondary btn-sm">
+                    Clear Search
+                </a>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Products Table -->
+    <div class="agro-card shadow-sm">
+        <div class="p-3 border-bottom border-light-subtle d-flex justify-content-between align-items-center">
+            <h5 class="brand-font mb-0">Live Harvest Inventory</h5>
+            <span class="badge bg-light text-muted border">{{ products|length }} Produce Item{{ products|length|pluralize }}</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Produce Name</th>
+                        <th>Category</th>
+                        <th>Unit Price</th>
+                        <th>Stock Level</th>
+                        <th>Status</th>
+                        <th>Listed Date</th>
+                        <th class="pe-4 text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center gap-2">
+                                {% if product.image %}
+                                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="rounded-3" style="width: 44px; height: 44px; object-fit: cover;">
+                                {% else %}
+                                    <div class="bg-light rounded-3 d-flex align-items-center justify-content-center text-muted" style="width: 44px; height: 44px;">
+                                        <i class="bi bi-flower1 fs-5 text-success"></i>
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <a href="{% url 'product_details' product.id %}" class="fw-bold text-dark text-decoration-none">
+                                        {{ product.name }}
+                                    </a>
+                                    <small class="text-muted d-block" style="font-size: 0.75rem;">ID: #{{ product.id }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1">
+                                {{ product.category_fk.name|default:product.category|default:"Fresh Produce" }}
+                            </span>
+                        </td>
+                        <td class="fw-bold text-success fs-6">
+                            ₹{{ product.price }} <small class="text-muted fw-normal">/ {{ product.unit|default:"Kg" }}</small>
+                        </td>
+                        <td>
+                            {% if product.stock > 10 %}
+                                <span class="badge bg-success-subtle text-success">{{ product.stock }} {{ product.unit|default:"Kg" }}</span>
+                            {% elif product.stock > 0 %}
+                                <span class="badge bg-warning-subtle text-warning-emphasis">{{ product.stock }} {{ product.unit|default:"Kg" }} (Low)</span>
+                            {% else %}
+                                <span class="badge bg-danger-subtle text-danger">Out of Stock</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if product.is_active %}
+                                <span class="badge bg-success text-white px-2 py-1"><i class="bi bi-check-circle me-1"></i>Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary px-2 py-1">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-muted small">
+                            {{ product.created_at|date:"M d, Y" }}
+                        </td>
+                        <td class="pe-4 text-end">
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'farmer_product_edit' product.id %}" class="btn btn-outline-primary" title="Edit">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <a href="{% url 'farmer_product_delete' product.id %}" class="btn btn-outline-danger" title="Delete">
+                                    <i class="bi bi-trash3"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <div class="text-muted">
+                                <i class="bi bi-basket fs-1 d-block mb-2 opacity-50"></i>
+                                <h5 class="brand-font mb-1">No Produce Listed Yet</h5>
+                                <p class="small mb-3">Add your fresh harvest to start receiving orders directly from buyers.</p>
+                                <a href="{% url 'farmer_product_add' %}" class="btn btn-agro-primary btn-sm">
+                                    <i class="bi bi-plus-circle me-1"></i> Add Your First Produce
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

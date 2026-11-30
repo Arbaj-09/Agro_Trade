@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Historical Analysis - AgroTrade{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Historical Market Analysis</h1>
+
+    {% include "ml/partials/historical_analysis_content.html" %}
+
+    <div class="mt-4">
+        <a href="{% url 'ml_dashboard' %}" class="btn btn-secondary">Back to ML Dashboard</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Us - AgroTrade{% endblock %}
+
+{% block extra_css %}
+<style>
+.about-hero {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(20, 83, 45, 0.88) 100%),
+                url("https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=1600&q=80");
+    background-size: cover;
+    background-position: center;
+    color: #ffffff;
+    padding: 80px 0;
+    text-align: center;
+}
+
+.mission-card {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    padding: 40px 30px;
+    height: 100%;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+}
+
+.mission-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-xl);
+    border-color: #86efac;
+}
+
+.team-card {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 30px 20px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+}
+
+.team-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-lg);
+    border-color: #86efac;
+}
+
+.team-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #15803d 0%, #22c55e 100%);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 14px rgba(34, 197, 94, 0.3);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="about-hero">
+    <div class="container">
+        <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill mb-3 fw-bold">Pioneering Agri-Tech</span>
+        <h1 class="display-5 fw-bold brand-font text-white mb-3">About AgroTrade</h1>
+        <p class="fs-5 text-light-50 max-w-lg mx-auto" style="color: #cbd5e1; max-width: 650px;">
+            A revolutionary digital direct-market platform connecting Indian agricultural growers directly with consumers, restaurants, and retail merchants.
+        </p>
+    </div>
+</section>
+
+<!-- Mission & Vision -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="mission-card">
+                    <div class="brand-icon-wrapper mb-3" style="width: 50px; height: 50px; font-size: 1.5rem;">
+                        <i class="bi bi-bullseye"></i>
+                    </div>
+                    <h3 class="brand-font mb-3">Our Mission</h3>
+                    <p class="text-muted fs-6" style="line-height: 1.8;">
+                        To eliminate predatory middleman commissions, empower farmers with honest pricing through artificial intelligence, and establish direct-to-consumer rural supply chains where fresh produce moves from field to table in record time.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="mission-card">
+                    <div class="brand-icon-wrapper mb-3" style="width: 50px; height: 50px; font-size: 1.5rem; background: #f59e0b;">
+                        <i class="bi bi-eye"></i>
+                    </div>
+                    <h3 class="brand-font mb-3">Our Vision</h3>
+                    <p class="text-muted fs-6" style="line-height: 1.8;">
+                        To become India's premier, universally trusted agricultural intelligence exchange, safeguarding growers against climate unpredictability and price volatility with fair, transparent market democracy.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Values Pillars -->
+<section class="py-5 bg-white border-top border-bottom border-light-subtle">
+    <div class="container">
+        <div class="modern-section-title">
+            <span class="badge-sub">Platform Standards</span>
+            <h2>Why Choose AgroTrade?</h2>
+            <p>Every feature is calibrated to foster trust, dignity, and efficiency.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="feature-card-modern text-center">
+                    <div class="feature-icon-circle mx-auto" style="background: #dcfce7; color: #166534;">
+                        <i class="bi bi-flower1"></i>
+                    </div>
+                    <h5>Direct Farm Harvest</h5>
+                    <p class="text-muted small mb-0">Produce harvested upon order, ensuring peak nutrition and flavor without cold storage lag.</p>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="feature-card-modern text-center">
+                    <div class="feature-icon-circle mx-auto" style="background: #fef3c7; color: #b45309;">
+                        <i class="bi bi-coin"></i>
+                    </div>
+                    <h5>Honest Fair Rates</h5>
+                    <p class="text-muted small mb-0">Zero intermediary cuts. The maximum financial benefit directly reaches agricultural families.</p>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="feature-card-modern text-center">
+                    <div class="feature-icon-circle mx-auto" style="background: #e0f2fe; color: #0369a1;">
+                        <i class="bi bi-truck-flatbed"></i>
+                    </div>
+                    <h5>Fast Rural Transit</h5>
+                    <p class="text-muted small mb-0">Streamlined logistics network directly connecting agrarian districts to urban kitchens.</p>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="feature-card-modern text-center">
+                    <div class="feature-icon-circle mx-auto" style="background: #f3e8ff; color: #7e22ce;">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <h5>Secure Transactions</h5>
+                    <p class="text-muted small mb-0">Full buyer protection with Cash on Delivery and verified agricultural supplier accreditation.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Dedicated Team Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="modern-section-title">
+            <span class="badge-sub">Innovators Behind AgroTrade</span>
+            <h2>Our Project Team</h2>
+            <p>Committed engineers advancing digital transformation in agriculture.</p>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-4">
+                <div class="team-card">
+                    <div class="team-avatar">
+                        <i class="bi bi-person"></i>
+                    </div>
+                    <h4 class="brand-font mb-1">Anushka Shinde</h4>
+                    <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 mb-2">Project Member</span>
+                    <p class="text-muted small mb-0">GH Raisoni College of Engineering & Management, Pune</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="team-card">
+                    <div class="team-avatar">
+                        <i class="bi bi-person"></i>
+                    </div>
+                    <h4 class="brand-font mb-1">Arbaj Shaikh</h4>
+                    <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 mb-2">Project Member</span>
+                    <p class="text-muted small mb-0">GH Raisoni College of Engineering & Management, Pune</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="team-card">
+                    <div class="team-avatar">
+                        <i class="bi bi-person"></i>
+                    </div>
+                    <h4 class="brand-font mb-1">Archana Raut</h4>
+                    <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 mb-2">Project Member</span>
+                    <p class="text-muted small mb-0">GH Raisoni College of Engineering & Management, Pune</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

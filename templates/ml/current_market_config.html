@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Current Market Configuration - AgroTrade{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card bg-warning">
+                <div class="card-body text-center">
+                    <h1 class="display-1">🔑</h1>
+                    <h2 class="card-title">API Key Required</h2>
+                    <p class="card-text">
+                        Current market data is obtained from the official Government of India data.gov.in source.
+                    </p>
+                    <hr>
+                    <p class="mb-3">
+                        <strong>To configure the API key:</strong>
+                    </p>
+                    <div class="text-start bg-light p-3 rounded">
+                        <ol>
+                            <li>Register at <a href="https://data.gov.in" target="_blank">data.gov.in</a></li>
+                            <li>Generate an API key in your profile settings</li>
+                            <li>Set the environment variable:</li>
+                            <code class="d-block bg-white p-2 rounded mt-2">DATA_GOV_IN_API_KEY=your_key_here</code>
+                            <li class="mt-2">Or add to your IDE's environment variables configuration</li>
+                        </ol>
+                    </div>
+                    <hr>
+                    <p class="mb-0">
+                        <strong>After configuration, run:</strong><br>
+                        <code>python manage.py update_market_data</code>
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-4 text-center">
+                <a href="{% url 'ml_dashboard' %}" class="btn btn-primary">Back to ML Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

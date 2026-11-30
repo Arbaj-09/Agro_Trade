@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shopping Cart - AgroTrade{% endblock %}
+
+{% block extra_css %}
+<style>
+.cart-header-box {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 25px;
+    box-shadow: var(--shadow-sm);
+}
+
+.cart-item-card {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+}
+
+.cart-item-card:hover {
+    border-color: #86efac;
+    box-shadow: var(--shadow-md);
+}
+
+.cart-thumb {
+    width: 90px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+}
+
+.qty-control-group {
+    display: inline-flex;
+    align-items: center;
+    border: 1.5px solid var(--border-color);
+    border-radius: 25px;
+    padding: 2px 6px;
+    background: #f8fafc;
+}
+
+.qty-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: #ffffff;
+    color: var(--dark);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-weight: 700;
+    transition: var(--transition);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.qty-btn:hover {
+    background: var(--primary);
+    color: #ffffff !important;
+}
+
+.qty-value {
+    padding: 0 14px;
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.order-summary-card {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    padding: 28px;
+    box-shadow: var(--shadow-md);
+    position: sticky;
+    top: 95px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="bi bi-house me-1"></i>Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'products' %}">Produce</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Shopping Cart</li>
+        </ol>
+    </nav>
+
+    {% if cart_items %}
+    <div class="row g-4">
+        <!-- Cart Items List (Left Column) -->
+        <div class="col-lg-8">
+            <div class="cart-header-box d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="mb-0 brand-font">Your Produce Basket</h4>
+                    <small class="text-muted">{{ cart_items|length }} item{{ cart_items|length|pluralize }} selected directly from growers</small>
+                </div>
+                <a href="{% url 'products' %}" class="btn btn-agro-outline btn-sm">
+                    <i class="bi bi-plus-lg me-1"></i> Add More Produce
+                </a>
+            </div>
+
+            {% for item in cart_items %}
+            <div class="cart-item-card">
+                <div class="row align-items-center g-3">
+                    <!-- Product Image -->
+                    <div class="col-auto">
+                        {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}" class="cart-thumb" alt="{{ item.product.name }}">
+                        {% else %}
+                            <div class="cart-thumb bg-light d-flex align-items-center justify-content-center text-muted">
+                                <i class="bi bi-image fs-4"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Title & Seller info -->
+                    <div class="col-md-4 col-12">
+                        <span class="badge bg-success-subtle text-success small rounded-pill px-2 py-0 mb-1">
+                            {{ item.product.category_display|default:item.product.category }}
+                        </span>
+                        <h6 class="mb-1 fw-bold">
+                            <a href="{% url 'product_details' item.product.id %}" class="text-dark text-decoration-none">
+                                {{ item.product.name }}
+                            </a>
+                        </h6>
+                        <small class="text-muted d-block">
+                            <i class="bi bi-person-fill text-success"></i>
+                            {% if item.product.farmer %}
+                                {{ item.product.farmer.full_name }} ({{ item.product.farmer.city }})
+                            {% else %}
+                                AgroTrade Direct
+                            {% endif %}
+                        </small>
+                        <span class="text-success fw-semibold small">
+                            ₹{{ item.product.price }} / {{ item.product.unit|default:"Kg" }}
+                        </span>
+                    </div>
+
+                    <!-- Quantity Controls -->
+                    <div class="col-md-3 col-6 text-center">
+                        <div class="qty-control-group">
+                            <a href="{% url 'decrease_quantity' item.id %}" class="qty-btn" title="Decrease">
+                                <i class="bi bi-dash"></i>
+                            </a>
+                            <span class="qty-value">{{ item.quantity }}</span>
+                            <a href="{% url 'increase_quantity' item.id %}" class="qty-btn" title="Increase">
+                                <i class="bi bi-plus"></i>
+                            </a>
+                        </div>
+                        <small class="text-muted d-block mt-1" style="font-size: 0.72rem;">
+                            Max: {{ item.product.stock }}
+                        </small>
+                    </div>
+
+                    <!-- Subtotal & Remove -->
+                    <div class="col-md-2 col-4 text-end">
+                        <span class="text-muted small d-block">Subtotal</span>
+                        <span class="fw-bold fs-5 text-success brand-font">
+                            ₹{{ item.subtotal }}
+                        </span>
+                    </div>
+
+                    <div class="col-auto text-end">
+                        <a href="{% url 'remove_from_cart' item.id %}" class="btn btn-outline-danger btn-sm rounded-circle p-2" title="Remove Item" onclick="return confirm('Remove {{ item.product.name }} from cart?');">
+                            <i class="bi bi-trash3"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <a href="{% url 'products' %}" class="text-decoration-none text-muted small">
+                    <i class="bi bi-arrow-left me-1"></i> Continue Shopping
+                </a>
+            </div>
+        </div>
+
+        <!-- Order Summary (Right Column) -->
+        <div class="col-lg-4">
+            <div class="order-summary-card">
+                <h5 class="brand-font mb-3">Order Summary</h5>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Produce Subtotal</span>
+                    <span class="fw-bold">₹{{ grand_total }}</span>
+                </div>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Direct Farm Transit</span>
+                    <span class="text-success fw-semibold"><i class="bi bi-truck me-1"></i>FREE</span>
+                </div>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Estimated Mandi Cess / Tax</span>
+                    <span class="text-muted">Included</span>
+                </div>
+
+                <hr class="my-3">
+
+                <div class="d-flex justify-content-between align-items-baseline mb-4">
+                    <span class="fs-5 fw-bold brand-font">Total Payable</span>
+                    <span class="display-6 fw-bold text-success brand-font">₹{{ grand_total }}</span>
+                </div>
+
+                <a href="{% url 'checkout' %}" class="btn btn-agro-accent btn-lg w-100 shadow mb-3">
+                    Proceed to Checkout <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+
+                <div class="p-3 bg-light rounded-3 border">
+                    <div class="d-flex align-items-center gap-2 text-dark small mb-1 fw-bold">
+                        <i class="bi bi-shield-check text-success fs-5"></i> Direct Farmer Payout
+                    </div>
+                    <p class="small text-muted mb-0" style="font-size: 0.78rem;">
+                        Your purchase directly finances local agrarian communities with fair benchmark rates.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- Empty Cart State -->
+    <div class="text-center py-5">
+        <div class="agro-card p-5 max-w-md mx-auto my-4" style="max-width: 520px;">
+            <div class="brand-icon-wrapper mx-auto mb-3" style="width: 70px; height: 70px; font-size: 2rem;">
+                <i class="bi bi-cart-x"></i>
+            </div>
+            <h3 class="brand-font mb-2">Your Basket is Empty</h3>
+            <p class="text-muted mb-4">
+                Explore our catalog of fresh harvests directly from verified rural farmers and stock up your kitchen today!
+            </p>
+            <a href="{% url 'products' %}" class="btn btn-agro-primary btn-lg px-4">
+                <i class="bi bi-basket me-2"></i> Explore Fresh Produce
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

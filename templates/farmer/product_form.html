@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ action }} Produce - Farmer Portal - AgroTrade{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="bi bi-house me-1"></i>Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'farmer_products' %}">My Produce</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ action }} Produce</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="agro-card p-4 p-md-5 shadow-sm">
+                <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom border-light-subtle">
+                    <div class="brand-icon-wrapper" style="width: 44px; height: 44px; font-size: 1.3rem;">
+                        <i class="bi bi-flower1"></i>
+                    </div>
+                    <div>
+                        <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill small fw-bold mb-1">
+                            Produce Management
+                        </span>
+                        <h3 class="brand-font mb-0">{{ action }} Produce Item</h3>
+                    </div>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div class="alert agro-alert agro-alert-danger alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill text-danger fs-5"></i>
+                        <div class="flex-grow-1">
+                            {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endif %}
+
+                    <!-- Product Name -->
+                    <div class="mb-3">
+                        <label class="form-label">Produce Name</label>
+                        {{ form.name }}
+                        {% if form.name.errors %}
+                        <div class="text-danger small mt-1">
+                            {% for error in form.name.errors %}{{ error }}{% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <label class="form-label">Harvest Details / Description</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                        <div class="text-danger small mt-1">
+                            {% for error in form.description.errors %}{{ error }}{% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Price / Stock / Unit -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Price per Unit (₹)</label>
+                            {{ form.price }}
+                            {% if form.price.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.price.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Available Stock</label>
+                            {{ form.stock }}
+                            {% if form.stock.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.stock.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Unit of Measure</label>
+                            {{ form.unit }}
+                            {% if form.unit.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.unit.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Category -->
+                    <div class="mb-3">
+                        <label class="form-label">Category</label>
+                        {{ form.category_fk }}
+                        {% if form.category_fk.errors %}
+                        <div class="text-danger small mt-1">
+                            {% for error in form.category_fk.errors %}{{ error }}{% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Image Upload -->
+                    <div class="mb-4">
+                        <label class="form-label">Produce Image</label>
+                        {{ form.image }}
+                        {% if product.image %}
+                        <div class="mt-2 p-2 bg-light rounded-3 d-flex align-items-center gap-2">
+                            <i class="bi bi-image text-success"></i>
+                            <small class="text-muted">Current file: {{ product.image.name }}</small>
+                        </div>
+                        {% endif %}
+                        {% if form.image.errors %}
+                        <div class="text-danger small mt-1">
+                            {% for error in form.image.errors %}{{ error }}{% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    {% if action == 'Edit' %}
+                    <div class="mb-4 form-check form-switch p-3 bg-light rounded-3">
+                        <div class="ms-4">
+                            {{ form.is_active }}
+                            <label class="form-check-label fw-semibold" for="{{ form.is_active.id_for_label }}">Active & Available for Buyers</label>
+                        </div>
+                        {% if form.is_active.errors %}
+                        <div class="text-danger small mt-1">
+                            {% for error in form.is_active.errors %}{{ error }}{% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <!-- Submit / Cancel -->
+                    <div class="d-flex gap-3 pt-2">
+                        <button type="submit" class="btn btn-agro-primary px-4">
+                            <i class="bi bi-check-lg me-1"></i> {{ action }} Produce
+                        </button>
+                        <a href="{% url 'farmer_products' %}" class="btn btn-outline-secondary px-4">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,308 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Account - AgroTrade{% endblock %}
+
+{% block extra_css %}
+<style>
+.register-wrapper {
+    padding: 50px 0;
+    background: radial-gradient(circle at top left, #f0fdf4 0%, var(--bg-page) 65%);
+}
+
+.register-card {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xl);
+    padding: 40px;
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+.role-select-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.role-option-btn {
+    border: 2px solid var(--border-color);
+    background: #ffffff;
+    border-radius: var(--radius-md);
+    padding: 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.role-option-btn:hover {
+    border-color: #86efac;
+    transform: translateY(-2px);
+}
+
+.role-option-btn.active {
+    border-color: var(--primary);
+    background: var(--primary-bg);
+    box-shadow: 0 4px 12px rgba(21, 128, 61, 0.15);
+}
+
+.role-option-btn .role-icon {
+    font-size: 2rem;
+    display: block;
+    margin-bottom: 6px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="register-wrapper">
+    <div class="container">
+        <div class="register-card">
+            <div class="text-center mb-4">
+                <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill mb-2 small fw-bold">Free Registration</span>
+                <h2 class="brand-font mb-1">Create Your Account</h2>
+                <p class="text-muted small">Join thousands of verified farmers and produce buyers across India</p>
+            </div>
+
+            <!-- Error Alerts -->
+            {% if error %}
+            <div class="alert agro-alert agro-alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle-fill text-danger fs-5"></i>
+                <div class="flex-grow-1">{{ error }}</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endif %}
+
+            {% if farmer_form.errors %}
+            <div class="alert agro-alert agro-alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-circle text-danger fs-5"></i>
+                <ul class="mb-0 ps-3">
+                    {% for field, errors in farmer_form.errors.items %}
+                    {% for err in errors %}
+                    <li>{{ err }}</li>
+                    {% endfor %}
+                    {% endfor %}
+                </ul>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endif %}
+
+            {% if buyer_form.errors %}
+            <div class="alert agro-alert agro-alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-circle text-danger fs-5"></i>
+                <ul class="mb-0 ps-3">
+                    {% for field, errors in buyer_form.errors.items %}
+                    {% for err in errors %}
+                    <li>{{ err }}</li>
+                    {% endfor %}
+                    {% endfor %}
+                </ul>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <!-- Role Selector -->
+                <div class="mb-3">
+                    <label class="form-label d-block fw-bold text-dark">I want to join as:</label>
+                    <div class="role-select-box">
+                        <div class="role-option-btn" id="roleBtnFarmer" onclick="selectRole('farmer')">
+                            <span class="role-icon">👨‍🌾</span>
+                            <strong class="d-block text-dark">Farmer / Grower</strong>
+                            <small class="text-muted" style="font-size: 0.75rem;">Sell my harvest directly</small>
+                        </div>
+                        <div class="role-option-btn active" id="roleBtnBuyer" onclick="selectRole('buyer')">
+                            <span class="role-icon">🛒</span>
+                            <strong class="d-block text-dark">Buyer / Merchant</strong>
+                            <small class="text-muted" style="font-size: 0.75rem;">Purchase fresh produce</small>
+                        </div>
+                    </div>
+
+                    <select name="user_type" id="nativeUserType" class="form-select" required style="display: none;">
+                        <option value="">Select User Type</option>
+                        <option value="farmer">Farmer</option>
+                        <option value="buyer" selected>Buyer</option>
+                    </select>
+                </div>
+
+                <div class="row g-3">
+                    <!-- Full Name -->
+                    <div class="col-md-6">
+                        <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                        <input type="text"
+                               name="full_name"
+                               class="form-control"
+                               placeholder="e.g. Ramesh Patel"
+                               minlength="2"
+                               maxlength="100"
+                               pattern="[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ .'-]*"
+                               title="Use letters only; spaces, apostrophes, dots, and hyphens are allowed."
+                               required>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="col-md-6">
+                        <label class="form-label">Email Address <span class="text-danger">*</span></label>
+                        <input type="email"
+                               name="username"
+                               class="form-control"
+                               placeholder="name@example.com"
+                               maxlength="254"
+                               aria-describedby="email-format-error"
+                               required>
+                        <div id="email-format-error" class="invalid-feedback" role="alert" aria-live="polite" hidden>
+                            Enter a valid email address, for example name@example.com.
+                        </div>
+                    </div>
+
+                    <!-- Phone Number -->
+                    <div class="col-md-6">
+                        <label class="form-label">Phone Number <span class="text-danger">*</span></label>
+                        <input type="tel"
+                               name="phone"
+                               class="form-control"
+                               placeholder="10-digit mobile number"
+                               minlength="10"
+                               maxlength="10"
+                               pattern="[6-9][0-9]{9}"
+                               inputmode="numeric"
+                               title="Enter a 10-digit Indian mobile number starting with 6, 7, 8, or 9."
+                               aria-describedby="phone-format-error"
+                               required>
+                        <div id="phone-format-error" class="invalid-feedback" role="alert" aria-live="polite" hidden>
+                            Enter a 10-digit mobile number starting with 6, 7, 8, or 9.
+                        </div>
+                    </div>
+
+                    <!-- Address -->
+                    <div class="col-md-6">
+                        <label class="form-label">Address / Village / Farm <span class="text-danger">*</span></label>
+                        <textarea name="address" class="form-control" rows="1" placeholder="Street / Area / Farm locality" required></textarea>
+                    </div>
+
+                    <!-- City -->
+                    <div class="col-md-4">
+                        <label class="form-label">City / Town <span class="text-danger">*</span></label>
+                        <input type="text" name="city" class="form-control" placeholder="City" maxlength="100" pattern="[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ .'-]*" title="Enter a city name using letters." required>
+                    </div>
+
+                    <!-- State -->
+                    <div class="col-md-4">
+                        <label class="form-label">State <span class="text-danger">*</span></label>
+                        <input type="text" name="state" class="form-control" placeholder="State" maxlength="100" pattern="[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ .'-]*" title="Enter a state name using letters." required>
+                    </div>
+
+                    <!-- Pincode -->
+                    <div class="col-md-4">
+                        <label class="form-label">Pincode <span class="text-danger">*</span></label>
+                        <input type="text" name="pincode" class="form-control" placeholder="6-digit pincode" minlength="6" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" title="Enter a 6-digit pincode." required>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="col-md-6">
+                        <label class="form-label">Password <span class="text-danger">*</span></label>
+                        <input type="password"
+                               name="password"
+                               class="form-control"
+                               placeholder="Min 8 characters"
+                               minlength="8"
+                               required>
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="col-md-6">
+                        <label class="form-label">Confirm Password <span class="text-danger">*</span></label>
+                        <input type="password"
+                               name="confirm_password"
+                               class="form-control"
+                               placeholder="Repeat password"
+                               minlength="8"
+                               required>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="d-grid mt-4">
+                    <button type="submit" class="btn btn-agro-primary btn-lg shadow-sm">
+                        <i class="bi bi-person-check-fill me-1"></i> Register Free Account
+                    </button>
+                </div>
+
+                <!-- Login Link -->
+                <div class="text-center mt-3 pt-2 border-top border-light-subtle">
+                    <p class="mb-0 text-muted small">
+                        Already have an AgroTrade account?
+                        <a href="{% url 'login' %}" class="fw-bold text-success text-decoration-none ms-1">
+                            Sign In Here
+                        </a>
+                    </p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function selectRole(role) {
+    const nativeSelect = document.getElementById('nativeUserType');
+    const btnFarmer = document.getElementById('roleBtnFarmer');
+    const btnBuyer = document.getElementById('roleBtnBuyer');
+
+    nativeSelect.value = role;
+
+    if (role === 'farmer') {
+        btnFarmer.classList.add('active');
+        btnBuyer.classList.remove('active');
+    } else {
+        btnBuyer.classList.add('active');
+        btnFarmer.classList.remove('active');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    const emailInput = document.querySelector('input[name="username"]');
+    const emailError = document.getElementById('email-format-error');
+    const phoneInput = document.querySelector('input[name="phone"]');
+    const phoneError = document.getElementById('phone-format-error');
+
+    function updateValidationMessage(input, errorElement, isFormatInvalid) {
+        const hasValue = input.value.trim() !== '';
+        const showError = hasValue && isFormatInvalid;
+
+        errorElement.hidden = !showError;
+        input.classList.toggle('is-invalid', showError);
+        input.setAttribute('aria-invalid', showError ? 'true' : 'false');
+    }
+
+    function updateEmailValidation() {
+        updateValidationMessage(
+            emailInput,
+            emailError,
+            emailInput.validity.typeMismatch
+        );
+    }
+
+    function updatePhoneValidation() {
+        updateValidationMessage(
+            phoneInput,
+            phoneError,
+            phoneInput.validity.patternMismatch
+        );
+    }
+
+    emailInput.addEventListener('input', updateEmailValidation);
+    emailInput.addEventListener('change', updateEmailValidation);
+    emailInput.addEventListener('invalid', updateEmailValidation);
+
+    phoneInput.addEventListener('input', updatePhoneValidation);
+    phoneInput.addEventListener('change', updatePhoneValidation);
+    phoneInput.addEventListener('invalid', updatePhoneValidation);
+});
+</script>
+
+{% endblock %}

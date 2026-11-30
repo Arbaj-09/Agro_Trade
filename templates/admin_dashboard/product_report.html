@@ -1,0 +1,49 @@
+{% extends 'admin_dashboard/base.html' %}
+
+{% block title %}Product Report - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mb-4">Product Report</h1>
+    
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Product Performance</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Farmer</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Total Orders</th>
+                        <th>Total Sold</th>
+                        <th>Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stat in product_stats %}
+                    <tr>
+                        <td>{{ stat.product.name }}</td>
+                        <td>{{ stat.product.farmer.full_name|default:"-" }}</td>
+                        <td>{{ stat.product.category_fk.name|default:"-" }}</td>
+                        <td>₹{{ stat.product.price }}</td>
+                        <td>{{ stat.product.stock }}</td>
+                        <td>{{ stat.total_orders }}</td>
+                        <td>{{ stat.total_sold }}</td>
+                        <td>₹{{ stat.revenue|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8">No products found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

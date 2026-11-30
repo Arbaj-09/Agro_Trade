@@ -1,0 +1,86 @@
+{% extends 'admin_dashboard/base.html' %}
+
+{% block title %}Farmers - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mb-4">Farmers Management</h1>
+    
+    <!-- Search and Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" name="search" class="form-control" placeholder="Search by name, email, phone..." value="{{ search_query }}">
+                </div>
+                <div class="col-md-3">
+                    <select name="approval" class="form-select">
+                        <option value="">All Status</option>
+                        <option value="approved" {% if approval_filter == 'approved' %}selected{% endif %}>Approved</option>
+                        <option value="pending" {% if approval_filter == 'pending' %}selected{% endif %}>Pending</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-agro w-100">Search</button>
+                </div>
+                <div class="col-md-3">
+                    <a href="{% url 'admin_farmers' %}" class="btn btn-secondary w-100">Clear</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Farmers Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">All Farmers ({{ farmers.count }})</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>City</th>
+                        <th>State</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for farmer in farmers %}
+                    <tr>
+                        <td>{{ farmer.full_name }}</td>
+                        <td>{{ farmer.user.username }}</td>
+                        <td>{{ farmer.phone }}</td>
+                        <td>{{ farmer.city }}</td>
+                        <td>{{ farmer.state }}</td>
+                        <td>
+                            {% if farmer.is_approved %}
+                                <span class="badge bg-success">Approved</span>
+                            {% else %}
+                                <span class="badge bg-warning">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ farmer.created_at|date:"Y-m-d" }}</td>
+                        <td>
+                            <a href="{% url 'admin_farmer_detail' farmer.id %}" class="btn btn-sm btn-info">View</a>
+                            <a href="{% url 'admin_farmer_edit' farmer.id %}" class="btn btn-sm btn-primary">Edit</a>
+                            <a href="{% url 'admin_farmer_toggle_approval' farmer.id %}" class="btn btn-sm btn-warning">
+                                {% if farmer.is_approved %}Disable{% else %}Approve{% endif %}
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8">No farmers found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

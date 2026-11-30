@@ -1,0 +1,69 @@
+{% extends 'admin_dashboard/base.html' %}
+
+{% block title %}Farmer Detail - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="mb-3">
+        <a href="{% url 'admin_farmers' %}" class="btn btn-secondary">← Back to Farmers</a>
+    </div>
+    
+    <h1 class="mb-4">Farmer: {{ farmer.full_name }}</h1>
+    
+    <!-- Farmer Information -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Farmer Information</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Name:</strong> {{ farmer.full_name }}</p>
+                    <p><strong>Email:</strong> {{ farmer.user.username }}</p>
+                    <p><strong>Phone:</strong> {{ farmer.phone }}</p>
+                    <p><strong>Address:</strong> {{ farmer.address }}</p>
+                    <p><strong>City:</strong> {{ farmer.city }}</p>
+                    <p><strong>State:</strong> {{ farmer.state }}</p>
+                    <p><strong>Pincode:</strong> {{ farmer.pincode }}</p>
+                    <p><strong>Status:</strong> 
+                        {% if farmer.is_approved %}
+                            <span class="badge bg-success">Approved</span>
+                        {% else %}
+                            <span class="badge bg-warning">Pending</span>
+                        {% endif %}
+                    </p>
+                    <p><strong>Joined:</strong> {{ farmer.created_at|date:"Y-m-d H:i" }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Total Products:</strong> {{ total_products }}</p>
+                    <p><strong>Active Products:</strong> {{ active_products }}</p>
+                    <p><strong>Low Stock Products:</strong> {{ low_stock_products }}</p>
+                    <p><strong>Total Orders:</strong> {{ total_orders }}</p>
+                    <p><strong>Pending Orders:</strong> {{ pending_orders }}</p>
+                    <p><strong>Delivered Orders:</strong> {{ delivered_orders }}</p>
+                    <p><strong>Total Revenue:</strong> ₹{{ revenue|floatformat:2 }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Actions -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <a href="{% url 'admin_farmer_edit' farmer.id %}" class="btn btn-agro">Edit Profile</a>
+            <a href="{% url 'admin_farmer_reset_password' farmer.id %}" class="btn btn-warning">Reset Password</a>
+            <a href="{% url 'admin_farmer_toggle_approval' farmer.id %}" class="btn btn-{% if farmer.is_approved %}warning{% else %}success{% endif %}">
+                {% if farmer.is_approved %}Disable Account{% else %}Approve Account{% endif %}
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'admin_dashboard/base.html' %}
+
+{% block title %}Buyers - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mb-4">Buyers Management</h1>
+    
+    <!-- Search -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-6">
+                    <input type="text" name="search" class="form-control" placeholder="Search by name, email, phone..." value="{{ search_query }}">
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-agro w-100">Search</button>
+                </div>
+                <div class="col-md-3">
+                    <a href="{% url 'admin_buyers' %}" class="btn btn-secondary w-100">Clear</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Buyers Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">All Buyers ({{ buyers.count }})</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>City</th>
+                        <th>State</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for buyer in buyers %}
+                    <tr>
+                        <td>{{ buyer.full_name }}</td>
+                        <td>{{ buyer.user.username }}</td>
+                        <td>{{ buyer.phone }}</td>
+                        <td>{{ buyer.city }}</td>
+                        <td>{{ buyer.state }}</td>
+                        <td>{{ buyer.created_at|date:"Y-m-d" }}</td>
+                        <td>
+                            <a href="{% url 'admin_buyer_detail' buyer.id %}" class="btn btn-sm btn-info">View</a>
+                            <a href="{% url 'admin_buyer_edit' buyer.id %}" class="btn btn-sm btn-primary">Edit</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7">No buyers found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

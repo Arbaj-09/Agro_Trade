@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ML & Market Intelligence Dashboard - AgroTrade{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="bi bi-house me-1"></i>Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">ML Intelligence</li>
+        </ol>
+    </nav>
+
+    <!-- Header Section -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge bg-warning-subtle text-dark px-3 py-1 rounded-pill small fw-bold">
+                    <i class="bi bi-cpu-fill me-1"></i> Predictive Machine Learning
+                </span>
+            </div>
+            <h1 class="display-6 fw-bold brand-font mb-1">Market Intelligence & AI Portal</h1>
+            <p class="text-muted small mb-0">Harness data science to evaluate mandi arrival trends, forecast yields, and ensure fair trade.</p>
+        </div>
+    </div>
+
+    <!-- 3 Core Pillars Cards -->
+    <div class="row g-4 mb-4">
+        <!-- 1. Current Market Data -->
+        <div class="col-lg-4 col-md-6">
+            <div class="agro-card p-4 h-100 shadow-sm d-flex flex-column justify-content-between" style="border-top: 4px solid #0284c7;">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="brand-icon-wrapper" style="width: 44px; height: 44px; background: #e0f2fe; color: #0284c7; font-size: 1.3rem;">
+                            <i class="bi bi-globe-americas"></i>
+                        </div>
+                        {% if current_market_available %}
+                            <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1 small">API Connected</span>
+                        {% else %}
+                            <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-2 py-1 small">Offline Key</span>
+                        {% endif %}
+                    </div>
+                    <h4 class="brand-font mb-2">Live Mandi Market</h4>
+                    <p class="text-muted small mb-3">
+                        Real-time agricultural pricing fetched directly from Government of India AGMARKNET / data.gov.in portals.
+                    </p>
+                </div>
+                <div>
+                    <a href="{% url 'current_market' %}" class="btn btn-agro-outline btn-sm w-100">
+                        <i class="bi bi-graph-up me-1"></i> View Live Mandi Rates
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Historical Analysis -->
+        <div class="col-lg-4 col-md-6">
+            <div class="agro-card p-4 h-100 shadow-sm d-flex flex-column justify-content-between" style="border-top: 4px solid var(--primary);">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="brand-icon-wrapper" style="width: 44px; height: 44px; background: var(--primary-bg); color: var(--primary); font-size: 1.3rem;">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                        <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1 small">Historical DB</span>
+                    </div>
+                    <h4 class="brand-font mb-2">Price Trend Analysis</h4>
+                    <p class="text-muted small mb-3">
+                        Explore long-term commodity fluctuations and seasonal cyclical demand patterns across states and districts.
+                    </p>
+                </div>
+                <div>
+                    <a href="{% url 'historical_analysis' %}" class="btn btn-agro-primary btn-sm w-100">
+                        <i class="bi bi-bar-chart-fill me-1"></i> Analyze Price Trends
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Future Forecasting -->
+        <div class="col-lg-4 col-md-12">
+            <div class="agro-card p-4 h-100 shadow-sm d-flex flex-column justify-content-between" style="border-top: 4px solid #f59e0b;">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="brand-icon-wrapper" style="width: 44px; height: 44px; background: #fef3c7; color: #d97706; font-size: 1.3rem;">
+                            <i class="bi bi-magic"></i>
+                        </div>
+                        {% if forecast_available %}
+                            <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1 small">R²: {{ forecast_info.test_metrics.r2|floatformat:2 }}</span>
+                        {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2 py-1 small">Ready to Train</span>
+                        {% endif %}
+                    </div>
+                    <h4 class="brand-font mb-2">Yield & Price Forecast</h4>
+                    <p class="text-muted small mb-3">
+                        Predict forthcoming monthly modal rates using our trained machine learning ensemble regressors.
+                    </p>
+                </div>
+                <div>
+                    <a href="{% url 'forecast' %}" class="btn btn-agro-accent btn-sm w-100">
+                        <i class="bi bi-cpu-fill me-1"></i> Predict Future Prices
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Single Price Predictor Card -->
+    {% if model_available %}
+    <div class="agro-card p-4 mb-4 shadow-sm">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill small fw-bold mb-2">Random Forest Regression</span>
+                <h4 class="brand-font mb-1">Individual Crop Price Predictor</h4>
+                <p class="text-muted small mb-0">Estimate modal prices for any target crop, month, and Indian state based on multi-variable ML modeling.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a href="{% url 'price_prediction' %}" class="btn btn-agro-primary">
+                    <i class="bi bi-calculator me-1"></i> Run Crop Predictor
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recommendations & Data Footnote -->
+    <div class="agro-card p-4 shadow-sm bg-light border">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h6 class="brand-font mb-1"><i class="bi bi-stars text-warning me-1"></i> Smart Content Recommendations</h6>
+                <small class="text-muted">TF-IDF & Cosine Similarity match crops and user buying tendencies.</small>
+            </div>
+            <a href="{% url 'recommendations' %}" class="btn btn-agro-outline btn-sm">
+                Generate Recommendations
+            </a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

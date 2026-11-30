@@ -1,0 +1,48 @@
+{% extends 'admin_dashboard/base.html' %}
+
+{% block title %}Admin Profile - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mb-4">Admin Profile</h1>
+    
+    <div class="card">
+        <div class="card-body">
+            <form method="POST">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            <input type="text" class="form-control" value="{{ user.username }}" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">First Name</label>
+                            <input type="text" name="first_name" class="form-control" value="{{ user.first_name }}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" name="last_name" class="form-control" value="{{ user.last_name }}">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-control" value="{{ user.email }}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Date Joined</label>
+                            <input type="text" class="form-control" value="{{ user.date_joined|date:'Y-m-d H:i' }}" readonly>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Last Login</label>
+                            <input type="text" class="form-control" value="{{ user.last_login|date:'Y-m-d H:i'|default:'Never' }}" readonly>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-agro">Save Changes</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

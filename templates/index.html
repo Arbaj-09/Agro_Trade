@@ -1,0 +1,722 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AgroTrade - Direct Farm Produce Marketplace{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ================= HERO SECTION ================= */
+.hero-wrapper {
+    position: relative;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(20, 83, 45, 0.84) 100%),
+                url("https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=1800&q=85");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    padding: 100px 0 90px;
+    color: #ffffff;
+    overflow: hidden;
+}
+
+.hero-wrapper::before {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    right: 0;
+    height: 50px;
+    background: var(--bg-page);
+    clip-path: ellipse(55% 100% at 50% 100%);
+}
+
+.hero-title {
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    color: #ffffff;
+    margin-bottom: 20px;
+}
+
+.hero-title .gradient-text {
+    background: linear-gradient(120deg, #86efac 0%, #fef08a 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero-lead {
+    font-size: 1.2rem;
+    color: #e2e8f0;
+    margin-bottom: 35px;
+    max-width: 580px;
+    line-height: 1.7;
+}
+
+/* Hero Search Box */
+.hero-search-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(12px);
+    border-radius: 40px;
+    padding: 8px 10px 8px 24px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+    max-width: 580px;
+    display: flex;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.hero-search-card input {
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--dark);
+    width: 100%;
+}
+
+.hero-search-card input::placeholder {
+    color: var(--text-muted);
+}
+
+/* Floating Stats Grid */
+.hero-stats-card {
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: var(--radius-xl);
+    padding: 30px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+.stat-item {
+    padding: 16px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition: var(--transition);
+}
+
+.stat-item:hover {
+    background: rgba(255, 255, 255, 0.16);
+    transform: translateY(-3px);
+}
+
+.stat-item .stat-num {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #86efac;
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+.stat-item .stat-label {
+    font-size: 0.85rem;
+    color: #cbd5e1;
+    font-weight: 500;
+}
+
+/* ================= CATEGORIES PILLS ================= */
+.category-pill-card {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 20px 16px;
+    text-align: center;
+    display: block;
+    color: var(--dark);
+    text-decoration: none;
+    transition: var(--transition);
+    box-shadow: var(--shadow-sm);
+}
+
+.category-pill-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--primary-light);
+    box-shadow: var(--shadow-lg);
+    color: var(--primary);
+}
+
+.category-pill-card .category-icon {
+    font-size: 2.3rem;
+    margin-bottom: 10px;
+    display: inline-block;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.category-pill-card:hover .category-icon {
+    transform: scale(1.2);
+}
+
+.category-pill-card .category-name {
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 2px;
+}
+
+/* ================= ML SPOTLIGHT BANNER ================= */
+.ml-spotlight-box {
+    background: linear-gradient(135deg, #14532d 0%, #15803d 50%, #166534 100%);
+    border-radius: var(--radius-xl);
+    padding: 50px 40px;
+    color: #ffffff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-xl);
+}
+
+.ml-spotlight-box::after {
+    content: '🌾';
+    position: absolute;
+    right: -20px;
+    bottom: -30px;
+    font-size: 14rem;
+    opacity: 0.08;
+    pointer-events: none;
+}
+
+/* ================= HOW IT WORKS ================= */
+.step-card {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 35px 25px;
+    height: 100%;
+    position: relative;
+    transition: var(--transition);
+}
+
+.step-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-xl);
+    border-color: #86efac;
+}
+
+.step-card .step-badge {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--primary-subtle);
+    color: var(--primary-dark);
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+}
+
+.step-icon-wrapper {
+    width: 65px;
+    height: 65px;
+    border-radius: var(--radius-md);
+    background: var(--primary-bg);
+    color: var(--primary);
+    font-size: 1.9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 22px;
+}
+
+/* ================= WHY CHOOSE FEATURES ================= */
+.feature-card-modern {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 30px 24px;
+    height: 100%;
+    transition: var(--transition);
+}
+
+.feature-card-modern:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-lg);
+    border-color: #cbd5e1;
+}
+
+.feature-icon-circle {
+    width: 55px;
+    height: 55px;
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    margin-bottom: 18px;
+}
+
+/* ================= CALL TO ACTION ================= */
+.cta-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #14532d 100%);
+    border-radius: var(--radius-xl);
+    padding: 60px 40px;
+    color: #ffffff;
+    box-shadow: var(--shadow-xl);
+    position: relative;
+    overflow: hidden;
+}
+
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 2.4rem;
+    }
+    .hero-wrapper {
+        padding: 60px 0 70px;
+    }
+    .ml-spotlight-box {
+        padding: 35px 25px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ================= HERO SECTION ================= -->
+<section class="hero-wrapper">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <!-- Left Hero Content -->
+            <div class="col-lg-7">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="stat-chip">
+                        <i class="bi bi-patch-check-fill text-warning"></i> 100% Direct from Farmers
+                    </span>
+                    <span class="stat-chip">
+                        <i class="bi bi-cpu text-info"></i> AI Fair Price Model
+                    </span>
+                </div>
+
+                <h1 class="hero-title">
+                    Fresh Farm Harvest, <br>
+                    <span class="gradient-text">Direct to Your Doorstep.</span>
+                </h1>
+
+                <p class="hero-lead">
+                    Eliminate middlemen and buy farm-fresh vegetables, fruits, and grains directly from growers at certified, transparent fair-trade market rates.
+                </p>
+
+                <!-- Integrated Search Bar -->
+                <form action="{% url 'products' %}" method="GET" class="hero-search-card">
+                    <i class="bi bi-search text-success fs-5 me-2"></i>
+                    <input type="text" name="search" placeholder="Search tomatoes, wheat, organic apples..." required>
+                    <button type="submit" class="btn btn-agro-primary btn-sm px-4">
+                        Search
+                    </button>
+                </form>
+
+                <div class="d-flex flex-wrap gap-3 align-items-center">
+                    <a href="{% url 'products' %}" class="btn btn-agro-accent">
+                        <i class="bi bi-bag-check-fill"></i> Explore Fresh Produce
+                    </a>
+                    {% if not user.is_authenticated %}
+                    <a href="{% url 'register' %}" class="btn btn-agro-light">
+                        <i class="bi bi-person-plus-fill"></i> Join as Farmer / Buyer
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Right Hero Stats Showcase -->
+            <div class="col-lg-5">
+                <div class="hero-stats-card">
+                    <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom border-light border-opacity-10">
+                        <div>
+                            <h5 class="text-white mb-0 brand-font">AgroTrade Network</h5>
+                            <small class="text-light-50" style="color: #cbd5e1;">Live Market Ecosystem</small>
+                        </div>
+                        <span class="badge bg-success bg-opacity-75 px-3 py-2 rounded-pill">
+                            <i class="bi bi-record-fill text-warning me-1 animate-pulse"></i> Live Traded
+                        </span>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="stat-item text-center">
+                                <div class="stat-num">5,200+</div>
+                                <div class="stat-label">Verified Farmers</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-item text-center">
+                                <div class="stat-num">₹0</div>
+                                <div class="stat-label">Middleman Fees</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-item text-center">
+                                <div class="stat-num">18,500+</div>
+                                <div class="stat-label">Orders Delivered</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-item text-center">
+                                <div class="stat-num">24 Hrs</div>
+                                <div class="stat-label">Farm-to-Kitchen</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top border-light border-opacity-10 d-flex align-items-center justify-content-between small text-light-50" style="color: #cbd5e1;">
+                        <span><i class="bi bi-shield-check text-success me-1"></i> FSSAI & Quality Tested</span>
+                        <span><i class="bi bi-truck text-warning me-1"></i> Express Rural Logistics</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ================= BROWSE BY CATEGORY ================= -->
+<section class="py-5">
+    <div class="container">
+        <div class="modern-section-title">
+            <span class="badge-sub">Farm Categories</span>
+            <h2>What Are You Looking For?</h2>
+            <p>Direct harvests picked fresh daily across Maharashtra and Indian agrarian hubs.</p>
+        </div>
+
+        <div class="row g-3 row-cols-2 row-cols-md-3 row-cols-lg-6">
+            <div class="col">
+                <a href="{% url 'products' %}?category=vegetables" class="category-pill-card">
+                    <span class="category-icon">🥦</span>
+                    <div class="category-name">Vegetables</div>
+                    <small class="text-muted">Direct harvest</small>
+                </a>
+            </div>
+            <div class="col">
+                <a href="{% url 'products' %}?category=fruits" class="category-pill-card">
+                    <span class="category-icon">🍎</span>
+                    <div class="category-name">Fruits</div>
+                    <small class="text-muted">Orchard fresh</small>
+                </a>
+            </div>
+            <div class="col">
+                <a href="{% url 'products' %}?category=grains" class="category-pill-card">
+                    <span class="category-icon">🌾</span>
+                    <div class="category-name">Grains</div>
+                    <small class="text-muted">Wheat & Rice</small>
+                </a>
+            </div>
+            <div class="col">
+                <a href="{% url 'products' %}?category=pulses" class="category-pill-card">
+                    <span class="category-icon">🫘</span>
+                    <div class="category-name">Pulses</div>
+                    <small class="text-muted">Pure & Natural</small>
+                </a>
+            </div>
+            <div class="col">
+                <a href="{% url 'products' %}?category=dairy" class="category-pill-card">
+                    <span class="category-icon">🥛</span>
+                    <div class="category-name">Dairy</div>
+                    <small class="text-muted">Grass-fed milk</small>
+                </a>
+            </div>
+            <div class="col">
+                <a href="{% url 'products' %}?category=spices" class="category-pill-card">
+                    <span class="category-icon">🌶️</span>
+                    <div class="category-name">Spices</div>
+                    <small class="text-muted">Aromatic crops</small>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ================= FEATURED PRODUCTS ================= -->
+<section class="py-5 bg-white border-top border-bottom border-light-subtle">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
+            <div>
+                <span class="badge bg-success-subtle text-success fw-bold px-3 py-1 rounded-pill mb-2">Fresh Harvest</span>
+                <h2 class="mb-1 brand-font">Featured Produce Today</h2>
+                <p class="text-muted mb-0">Harvested directly upon your order by certified local farmers.</p>
+            </div>
+            <a href="{% url 'products' %}" class="btn btn-agro-outline mt-3 mt-md-0">
+                View All Catalog <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            {% for product in featured_products %}
+            <div class="col-md-6 col-lg-4">
+                <div class="product-card-modern">
+                    <div class="image-wrapper">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" class="product-img" alt="{{ product.name }}" loading="lazy">
+                        {% else %}
+                            <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-muted">
+                                <i class="bi bi-image fs-1 mb-2 opacity-50"></i>
+                                <span class="small">Fresh Direct Produce</span>
+                            </div>
+                        {% endif %}
+
+                        <!-- Badges -->
+                        {% if product.stock > 0 %}
+                            <span class="stock-badge bg-success text-white">
+                                <i class="bi bi-check-circle-fill me-1"></i> In Stock ({{ product.stock }} {{ product.unit }})
+                            </span>
+                        {% else %}
+                            <span class="stock-badge bg-danger text-white">
+                                <i class="bi bi-x-circle-fill me-1"></i> Sold Out
+                            </span>
+                        {% endif %}
+
+                        <span class="category-badge">
+                            {{ product.category_display|default:product.category }}
+                        </span>
+                    </div>
+
+                    <div class="card-content">
+                        <div class="farmer-info">
+                            <i class="bi bi-geo-alt-fill text-success"></i>
+                            {% if product.farmer %}
+                                <span>{{ product.farmer.full_name }} &bull; {{ product.farmer.city }}, {{ product.farmer.state }}</span>
+                            {% else %}
+                                <span>Verified Farm Producer</span>
+                            {% endif %}
+                        </div>
+
+                        <a href="{% url 'product_details' product.id %}" class="product-title text-decoration-none">
+                            {{ product.name }}
+                        </a>
+
+                        <p class="product-desc">
+                            {{ product.description|default:"Locally harvested high-grade agricultural produce directly from registered farmer fields." }}
+                        </p>
+
+                        <div class="price-section">
+                            <div>
+                                <span class="price-tag">₹{{ product.price }}</span>
+                                <span class="unit-tag">/ {{ product.unit|default:"Kg" }}</span>
+                            </div>
+                            <span class="badge bg-warning-subtle text-dark border border-warning-subtle rounded-pill px-2 py-1 small">
+                                <i class="bi bi-shield-check"></i> Fair Price
+                            </span>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'product_details' product.id %}" class="btn btn-agro-outline w-100 btn-sm">
+                                <i class="bi bi-eye"></i> View Produce Details
+                            </a>
+                            {% if user.is_authenticated and user.buyer_profile and product.stock > 0 %}
+                            <a href="{% url 'add_to_cart' product.id %}" class="btn btn-agro-primary w-100 btn-sm">
+                                <i class="bi bi-cart-plus"></i> Quick Add to Cart
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <div class="p-5 agro-card text-center max-w-md mx-auto">
+                    <i class="bi bi-basket text-success fs-1 mb-3"></i>
+                    <h4>Fresh Harvest Incoming</h4>
+                    <p class="text-muted">Our farmers are currently cataloging today's fresh pickings.</p>
+                    <a href="{% url 'products' %}" class="btn btn-agro-primary">Browse All Categories</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+
+<!-- ================= ML FAIR PRICING SPOTLIGHT ================= -->
+<section class="py-5">
+    <div class="container">
+        <div class="ml-spotlight-box">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <span class="badge bg-warning text-dark fw-bold px-3 py-1 rounded-pill mb-3">
+                        <i class="bi bi-cpu-fill"></i> Machine Learning Engine
+                    </span>
+                    <h2 class="text-white brand-font display-6 fw-bold mb-3">
+                        Powered by Real-Time Agricultural Market Intelligence
+                    </h2>
+                    <p class="text-light-50 fs-5 mb-4" style="color: #dcfce7; max-width: 650px;">
+                        AgroTrade's ML algorithms analyze seasonal rainfall, mandi demand signals, and historical trends to shield farmers from exploitative pricing and guarantee buyers authentic farm rates.
+                    </p>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-check-circle-fill text-warning fs-4"></i>
+                                <span>Zero Price Gouging</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-graph-up-arrow text-warning fs-4"></i>
+                                <span>Accurate Yield Value</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-shield-lock-fill text-warning fs-4"></i>
+                                <span>Transparent Trade</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="{% url 'products' %}" class="btn btn-agro-accent btn-lg px-4 shadow">
+                        <i class="bi bi-shop"></i> Explore Fair-Traded Goods
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ================= HOW IT WORKS ================= -->
+<section class="py-5 bg-white border-top border-bottom border-light-subtle">
+    <div class="container">
+        <div class="modern-section-title">
+            <span class="badge-sub">Simple 3-Step Process</span>
+            <h2>How AgroTrade Connects You</h2>
+            <p>A transparent and seamless bridge between rural agriculture and modern households.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="step-card">
+                    <span class="step-badge">1</span>
+                    <div class="step-icon-wrapper">
+                        <i class="bi bi-cloud-arrow-up"></i>
+                    </div>
+                    <h4>Farmers List Produce</h4>
+                    <p class="text-muted mb-0">
+                        Local farmers upload harvest details, quantity available, and location directly through their tailored dashboard.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="step-card">
+                    <span class="step-badge">2</span>
+                    <div class="step-icon-wrapper" style="background: #fef3c7; color: #d97706;">
+                        <i class="bi bi-cpu"></i>
+                    </div>
+                    <h4>AI Validates Fair Rates</h4>
+                    <p class="text-muted mb-0">
+                        Our intelligence engine evaluates market benchmarks to ensure farmers receive healthy profits and buyers pay honest rates.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="step-card">
+                    <span class="step-badge">3</span>
+                    <div class="step-icon-wrapper" style="background: #e0f2fe; color: #0284c7;">
+                        <i class="bi bi-truck"></i>
+                    </div>
+                    <h4>Harvest & Direct Delivery</h4>
+                    <p class="text-muted mb-0">
+                        Produce is harvested upon order confirmation and shipped fresh to the buyer, keeping shelf life at maximum.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ================= WHY CHOOSE AGROTRADE ================= -->
+<section class="py-5">
+    <div class="container">
+        <div class="modern-section-title">
+            <span class="badge-sub">Our Core Values</span>
+            <h2>Why Growers & Buyers Trust Us</h2>
+            <p>Built from the ground up to solve agriculture's biggest challenges.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card-modern">
+                    <div class="feature-icon-circle" style="background: #dcfce7; color: #166534;">
+                        <i class="bi bi-cash-stack"></i>
+                    </div>
+                    <h5>Zero Middlemen</h5>
+                    <p class="text-muted small mb-0">
+                        100% of the sale value reaches the farmer directly. No broker deductions or commission haircuts.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card-modern">
+                    <div class="feature-icon-circle" style="background: #fef3c7; color: #b45309;">
+                        <i class="bi bi-award-fill"></i>
+                    </div>
+                    <h5>Peak Freshness</h5>
+                    <p class="text-muted small mb-0">
+                        Produce is packed straight from orchards and fields without languishing in intermediate wholesale warehouses.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card-modern">
+                    <div class="feature-icon-circle" style="background: #e0f2fe; color: #0369a1;">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <h5>Safe Settlement</h5>
+                    <p class="text-muted small mb-0">
+                        Secure checkout options including Cash on Delivery and direct payments, backed by full buyer protection.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card-modern">
+                    <div class="feature-icon-circle" style="background: #f3e8ff; color: #7e22ce;">
+                        <i class="bi bi-lightning-charge-fill"></i>
+                    </div>
+                    <h5>Rural Empowerment</h5>
+                    <p class="text-muted small mb-0">
+                        Direct market access enables Indian farmers to scale their livelihoods with digital freedom and pride.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ================= CALL TO ACTION ================= -->
+<section class="py-5">
+    <div class="container">
+        <div class="cta-banner">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <h2 class="text-white brand-font display-6 fw-bold mb-3">
+                        Join India's Fastest Growing Agricultural Marketplace
+                    </h2>
+                    <p class="text-light-50 fs-5 mb-0" style="color: #cbd5e1;">
+                        Whether you are a grower with surplus harvest or a family looking for pristine organic produce, AgroTrade is your partner.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <div class="d-flex flex-column flex-sm-row justify-content-lg-end gap-3">
+                        <a href="{% url 'register' %}" class="btn btn-agro-accent btn-lg px-4">
+                            <i class="bi bi-person-plus-fill"></i> Sign Up Today
+                        </a>
+                        <a href="{% url 'products' %}" class="btn btn-agro-light btn-lg px-4">
+                            <i class="bi bi-basket-fill"></i> Shop Produce
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

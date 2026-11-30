@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order #{{ order.order_number }} - AgroTrade{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+    <!-- Breadcrumb & Back -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb small mb-0">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="bi bi-house me-1"></i>Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'buyer_orders' %}">My Orders</a></li>
+                <li class="breadcrumb-item active" aria-current="page">#{{ order.order_number }}</li>
+            </ol>
+        </nav>
+        <a href="{% url 'buyer_orders' %}" class="btn btn-agro-outline btn-sm">
+            <i class="bi bi-arrow-left me-1"></i> Back to Orders
+        </a>
+    </div>
+
+    <!-- Header Summary Card -->
+    <div class="agro-card p-4 mb-4 shadow-sm">
+        <div class="row align-items-center g-3">
+            <div class="col-md-7">
+                <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill mb-2 small fw-bold">
+                    Order Details
+                </span>
+                <h2 class="brand-font mb-1">Order #{{ order.order_number }}</h2>
+                <small class="text-muted">
+                    Placed on {{ order.created_at|date:"F d, Y \a\t h:i A" }}
+                </small>
+            </div>
+            <div class="col-md-5 text-md-end">
+                <div class="d-inline-block text-start text-md-end">
+                    <span class="text-muted small d-block">Order Status</span>
+                    {% if order.order_status == 'delivered' %}
+                        <span class="badge bg-success px-3 py-2 rounded-pill fs-6"><i class="bi bi-check2-circle me-1"></i> Delivered</span>
+                    {% elif order.order_status == 'pending' %}
+                        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fs-6"><i class="bi bi-clock-history me-1"></i> Pending Harvest</span>
+                    {% elif order.order_status == 'shipped' %}
+                        <span class="badge bg-info text-dark px-3 py-2 rounded-pill fs-6"><i class="bi bi-truck me-1"></i> In Transit</span>
+                    {% else %}
+                        <span class="badge bg-secondary px-3 py-2 rounded-pill fs-6">{{ order.order_status|title }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <!-- Delivery Details -->
+        <div class="col-md-6">
+            <div class="agro-card p-4 h-100 shadow-sm">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <div class="brand-icon-wrapper" style="width: 36px; height: 36px; font-size: 1.1rem;">
+                        <i class="bi bi-geo-alt"></i>
+                    </div>
+                    <h5 class="brand-font mb-0">Delivery Address</h5>
+                </div>
+                <p class="mb-1 fw-bold text-dark">{{ order.customer_name }}</p>
+                <p class="mb-1 text-muted">{{ order.delivery_address }}</p>
+                <p class="mb-2 text-muted">{{ order.city }}, {{ order.state }} - {{ order.pincode }}</p>
+                <p class="mb-0 small text-muted"><i class="bi bi-telephone text-success me-1"></i> {{ order.phone }}</p>
+            </div>
+        </div>
+
+        <!-- Payment Details -->
+        <div class="col-md-6">
+            <div class="agro-card p-4 h-100 shadow-sm">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <div class="brand-icon-wrapper" style="width: 36px; height: 36px; font-size: 1.1rem; background: #f59e0b;">
+                        <i class="bi bi-credit-card"></i>
+                    </div>
+                    <h5 class="brand-font mb-0">Payment Summary</h5>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">Payment Method:</span>
+                    <strong class="small">{{ order.get_payment_method_display }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted small">Payment Status:</span>
+                    <span class="badge bg-light text-dark border small">{{ order.get_payment_status_display }}</span>
+                </div>
+                <div class="d-flex justify-content-between pt-2 border-top">
+                    <span class="fw-bold">Total Payable:</span>
+                    <strong class="fs-5 text-success brand-font">₹{{ order.total_amount }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Items Purchased -->
+    <div class="agro-card shadow-sm p-4 mb-4">
+        <h5 class="brand-font mb-3">Purchased Produce Items</h5>
+
+        <div class="row g-3">
+            {% for item in order_items %}
+            <div class="col-12">
+                <div class="p-3 bg-light rounded-3 border">
+                    <div class="row align-items-center g-3">
+                        <div class="col-md-5">
+                            <h6 class="mb-1 fw-bold">{{ item.product.name }}</h6>
+                            <small class="text-muted d-block">Category: {{ item.product.category_fk.name|default:"Fresh Harvest" }}</small>
+                            <small class="text-success">
+                                {{ item.quantity }} x ₹{{ item.unit_price }}
+                            </small>
+                        </div>
+                        <div class="col-md-4">
+                            {% if item.farmer %}
+                            <small class="text-muted d-block fw-bold">Grower / Farmer:</small>
+                            <span class="small text-dark">{{ item.farmer.full_name }}</span>
+                            <small class="text-muted d-block">{{ item.farmer.city }}, {{ item.farmer.state }}</small>
+                            {% else %}
+                            <small class="text-muted">AgroTrade Certified Direct</small>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-3 text-md-end">
+                            <span class="text-muted small d-block">Subtotal</span>
+                            <span class="fw-bold fs-5 text-success brand-font">₹{{ item.subtotal }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-4 text-muted">
+                No items recorded for this order.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

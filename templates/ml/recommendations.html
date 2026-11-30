@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Recommendations - AgroTrade{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Product Recommendations</h1>
+    
+    <div class="alert alert-success">
+        <strong>Success!</strong> Generated {{ total_generated }} product recommendations.
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Recommended Product</th>
+                        <th>Score</th>
+                        <th>Reason</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rec in recommendations %}
+                    <tr>
+                        <td>{{ rec.product.name }}</td>
+                        <td>{{ rec.recommended_product.name }}</td>
+                        <td>{{ rec.score|floatformat:2 }}</td>
+                        <td>{{ rec.reason }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4">No recommendations generated</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <a href="{% url 'ml_dashboard' %}" class="btn btn-secondary mt-3">Back to ML Dashboard</a>
+</div>
+{% endblock %}

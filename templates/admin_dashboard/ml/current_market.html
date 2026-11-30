@@ -1,0 +1,285 @@
+{% extends 'admin_dashboard/base.html' %}
+
+{% block title %}Current Market - AgroTrade Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mb-4">Current Market Prices</h1>
+
+    <div class="alert alert-info">
+        <h5>📊 Official Government Data</h5>
+        <p><strong>Source:</strong> Government of India / AGMARKNET (via data.gov.in)</p>
+        <p><strong>Resource:</strong> Current Daily Price of Various Commodities from Various Markets (Mandi)</p>
+        <p><strong>Update Frequency:</strong> Daily (not real-time)</p>
+    </div>
+
+    {% if result.success %}
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Latest Available Market Data</h5>
+                    <p><strong>API Status:</strong> {{ result.status|default:"N/A" }}</p>
+                    <p><strong>Total Available:</strong> {{ result.total|default:"N/A" }}</p>
+                    <p><strong>Count:</strong> {{ result.count|default:"N/A" }}</p>
+                    <p><strong>Fetched Records:</strong> {{ result.records|length }}</p>
+                    <p><strong>Fetched At:</strong> {{ result.fetched_at }}</p>
+                    <p><strong>Source:</strong> {{ result.source }}</p>
+                    <p><strong>Transport:</strong> {{ result.transport|default:"unknown" }}</p>
+                    {% if result.is_cached %}
+                    <p class="text-warning"><strong>Note:</strong> This data is from cache. Data may be stale.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <form method="get" class="card">
+                <div class="card-body">
+                    <h5>Filter Market Data</h5>
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Commodity</label>
+                            <input type="text" name="commodity" id="market-commodity-filter" class="form-control" list="market-commodity-options" value="{{ filters.commodity|default:'' }}" placeholder="All commodities or type one">
+                            <datalist id="market-commodity-options"></datalist>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">State</label>
+                            <select id="market-state-filter" name="state" class="form-select">
+                                <option value="">All states</option>
+                                {% for state_name in states %}
+                                <option value="{{ state_name }}" {% if filters.state == state_name %}selected{% endif %}>{{ state_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">District</label>
+                            <select id="market-district-filter" name="district" class="form-select">
+                                <option value="">All districts</option>
+                                {% if filters.district %}<option value="{{ filters.district }}" selected>{{ filters.district }}</option>{% endif %}
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Market</label>
+                            <select id="market-name-filter" name="market" class="form-select" {% if not filters.district %}disabled{% endif %}>
+                                <option value="">All markets</option>
+                                {% if filters.market %}<option value="{{ filters.market }}" selected>{{ filters.market }}</option>{% endif %}
+                            </select>
+                        </div>
+                    </div>
+                    <small id="market-filter-help" class="form-text text-muted" aria-live="polite">Choose a state, then a district and market. Click Apply Filters to update the records shown below.</small>
+                    <button type="submit" class="btn btn-primary">Apply Filters</button>
+                    <a href="{% url 'current_market' %}" class="btn btn-secondary">Clear Filters</a>
+                    <button type="submit" name="refresh" value="1" class="btn btn-info">Refresh Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Market Records</h5>
+                    {% if records %}
+                    <p class="text-muted">Showing {{ records|length }} records (page {{ page }} of {{ total_pages }} | {{ total_records }} total)</p>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Commodity</th>
+                                    <th>Variety</th>
+                                    <th>Grade</th>
+                                    <th>State</th>
+                                    <th>District</th>
+                                    <th>Market</th>
+                                    <th>Arrival Date</th>
+                                    <th>Min Price</th>
+                                    <th>Max Price</th>
+                                    <th>Modal Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in records %}
+                                <tr>
+                                    <td>{{ record.commodity }}</td>
+                                    <td>{{ record.variety }}</td>
+                                    <td>{{ record.grade }}</td>
+                                    <td>{{ record.state }}</td>
+                                    <td>{{ record.district }}</td>
+                                    <td>{{ record.market }}</td>
+                                    <td>{{ record.arrival_date }}</td>
+                                    <td>₹{{ record.min_price|floatformat:2 }}</td>
+                                    <td>₹{{ record.max_price|floatformat:2 }}</td>
+                                    <td><strong>₹{{ record.modal_price|floatformat:2 }}</strong></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if total_pages > 1 %}
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center mt-3">
+                            {% if has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ prev_page }}{% if filters %}{% for key,value in filters.items %}&{{ key }}={{ value }}{% endfor %}{% endif %}">Previous</a>
+                            </li>
+                            {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">Previous</span>
+                            </li>
+                            {% endif %}
+
+                            {% for page_num in page_range %}
+                                <li class="page-item {% if page_num == page %}active{% endif %}">
+                                    <a class="page-link" href="?page={{ page_num }}{% if filters %}{% for key,value in filters.items %}&{{ key }}={{ value }}{% endfor %}{% endif %}">{{ page_num }}</a>
+                                </li>
+                            {% endfor %}
+
+                            {% if has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ next_page }}{% if filters %}{% for key,value in filters.items %}&{{ key }}={{ value }}{% endfor %}{% endif %}">Next</a>
+                            </li>
+                            {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">Next</span>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                    {% else %}
+                    <p class="text-muted">No records found matching the current filters.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card bg-warning">
+                <div class="card-body">
+                    <h5>⚠️ Data Fetch Error</h5>
+                    <p>{{ result.error }}</p>
+                    <p><strong>To fetch current market data:</strong></p>
+                    <ol>
+                        <li>Register at <a href="https://data.gov.in" target="_blank">data.gov.in</a></li>
+                        <li>Generate an API key in your profile</li>
+                        <li>Set environment variable: <code>DATA_GOV_IN_API_KEY=your_key_here</code></li>
+                        <li>Or add to your IDE's environment variables</li>
+                    </ol>
+                    <p class="mb-0"><strong>Then run:</strong> <code>python manage.py update_market_data</code></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="mt-4">
+        <a href="{% url 'ml_dashboard' %}" class="btn btn-secondary">Back to ML Dashboard</a>
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const commodityInput = document.getElementById('market-commodity-filter');
+    const stateInput = document.getElementById('market-state-filter');
+    const commodityOptions = document.getElementById('market-commodity-options');
+    const districtSelect = document.getElementById('market-district-filter');
+    const marketSelect = document.getElementById('market-name-filter');
+    const help = document.getElementById('market-filter-help');
+    const optionsUrl = "{% url 'current_market_filter_options' %}";
+    const form = commodityInput.closest('form');
+    let loadedLocationFilters = null;
+
+    if (!commodityInput || !stateInput || !districtSelect || !marketSelect) return;
+
+    function setSelectOptions(select, placeholder, values, selectedValue) {
+        select.replaceChildren(new Option(placeholder, ''));
+        values.forEach(function (value) {
+            const option = new Option(value, value, false, value === selectedValue);
+            select.add(option);
+        });
+    }
+
+    async function loadOptions(kind, select, label, selectedValue) {
+        const params = new URLSearchParams({kind: kind});
+        if (commodityInput.value.trim()) params.set('commodity', commodityInput.value.trim());
+        if (stateInput.value.trim()) params.set('state', stateInput.value.trim());
+        if (kind === 'markets' && districtSelect.value) params.set('district', districtSelect.value);
+
+        help.textContent = 'Loading ' + kind + ' from the market feed…';
+        try {
+            const response = await fetch(optionsUrl + '?' + params.toString(), {
+                headers: {'X-Requested-With': 'XMLHttpRequest'}
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'Could not load options.');
+            if (select.tagName === 'DATALIST') {
+                select.replaceChildren(...(data.options || []).map(value => new Option(value, value)));
+            } else {
+                setSelectOptions(select, label, data.options || [], selectedValue || '');
+            }
+            if (kind === 'districts') {
+                loadedLocationFilters = commodityInput.value.trim().toLowerCase() + '|' + stateInput.value.trim().toLowerCase();
+            }
+            help.textContent = data.options && data.options.length
+                ? 'Choose a district to load its markets, then click Apply Filters to update records.'
+                : 'No options are available for the selected filters in the current market feed.';
+        } catch (error) {
+            help.textContent = error.message;
+            if (select.tagName === 'DATALIST') select.replaceChildren();
+            else setSelectOptions(select, label, [], selectedValue || '');
+        }
+    }
+
+    commodityInput.addEventListener('change', function () {
+        setSelectOptions(districtSelect, 'All districts', [], '');
+        setSelectOptions(marketSelect, 'All markets', [], '');
+        marketSelect.disabled = true;
+        loadOptions('districts', districtSelect, 'All districts', '');
+    });
+
+    commodityInput.addEventListener('input', function () {
+        loadedLocationFilters = null;
+        setSelectOptions(districtSelect, 'All districts', [], '');
+        setSelectOptions(marketSelect, 'All markets', [], '');
+        marketSelect.disabled = true;
+    });
+
+    stateInput.addEventListener('change', function () {
+        loadedLocationFilters = null;
+        setSelectOptions(districtSelect, 'All districts', [], '');
+        setSelectOptions(marketSelect, 'All markets', [], '');
+        marketSelect.disabled = true;
+        loadOptions('districts', districtSelect, 'All districts', '');
+    });
+
+    districtSelect.addEventListener('change', function () {
+        marketSelect.disabled = !districtSelect.value;
+        setSelectOptions(marketSelect, 'All markets', [], '');
+        if (districtSelect.value) loadOptions('markets', marketSelect, 'All markets', '');
+        else help.textContent = 'Choose a district to see its available markets.';
+    });
+
+    form.addEventListener('submit', function () {
+        const currentLocationFilters = commodityInput.value.trim().toLowerCase() + '|' + stateInput.value.trim().toLowerCase();
+        if (loadedLocationFilters !== currentLocationFilters) {
+            districtSelect.value = '';
+            marketSelect.value = '';
+        }
+    });
+
+    loadOptions('commodities', commodityOptions, '', '');
+    loadOptions('districts', districtSelect, 'All districts', districtSelect.value);
+    if (districtSelect.value) {
+        marketSelect.disabled = false;
+        loadOptions('markets', marketSelect, 'All markets', marketSelect.value);
+    }
+});
+</script>
+{% endblock %}

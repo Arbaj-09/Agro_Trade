@@ -1,0 +1,52 @@
+{% extends 'admin_dashboard/base.html' %}
+
+{% block title %}Product Detail - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="mb-3">
+        <a href="{% url 'admin_products' %}" class="btn btn-secondary">← Back to Products</a>
+    </div>
+    
+    <h1 class="mb-4">Product: {{ product.name }}</h1>
+    
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Product Information</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Name:</strong> {{ product.name }}</p>
+                    <p><strong>Farmer:</strong> {{ product.farmer.full_name|default:"-" }}</p>
+                    <p><strong>Category:</strong> {{ product.category_fk.name|default:"-" }}</p>
+                    <p><strong>Description:</strong> {{ product.description }}</p>
+                    <p><strong>Price:</strong> ₹{{ product.price }}</p>
+                    <p><strong>Stock:</strong> {{ product.stock }}</p>
+                    <p><strong>Unit:</strong> {{ product.unit }}</p>
+                    <p><strong>Status:</strong> 
+                        {% if product.is_active %}
+                            <span class="badge bg-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                    </p>
+                    <p><strong>Created:</strong> {{ product.created_at|date:"Y-m-d H:i" }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Total Orders:</strong> {{ total_orders }}</p>
+                    <p><strong>Total Sold:</strong> {{ total_sold }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

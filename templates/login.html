@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sign In - AgroTrade{% endblock %}
+
+{% block extra_css %}
+<style>
+.auth-page-wrapper {
+    min-height: calc(100vh - 200px);
+    display: flex;
+    align-items: center;
+    padding: 50px 0;
+    background: radial-gradient(circle at top right, #f0fdf4 0%, var(--bg-page) 60%);
+}
+
+.auth-card {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-xl);
+    overflow: hidden;
+}
+
+.auth-sidebar {
+    background: linear-gradient(135deg, #14532d 0%, #15803d 100%);
+    color: #ffffff;
+    padding: 45px 35px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.auth-form-container {
+    padding: 45px 40px;
+}
+
+.input-with-icon {
+    position: relative;
+}
+
+.input-with-icon .input-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 1rem;
+    pointer-events: none;
+}
+
+.input-with-icon .form-control {
+    padding-left: 42px;
+}
+
+.password-toggle-btn {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 4px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="auth-page-wrapper">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-xl-9 col-lg-10">
+                <div class="auth-card">
+                    <div class="row g-0">
+                        <!-- Left Visual Brand Sidebar -->
+                        <div class="col-md-5 d-none d-md-block">
+                            <div class="auth-sidebar">
+                                <div>
+                                    <div class="d-flex align-items-center gap-2 mb-4">
+                                        <span class="brand-icon-wrapper" style="width: 42px; height: 42px;">
+                                            <i class="bi bi-flower1"></i>
+                                        </span>
+                                        <h4 class="text-white mb-0 brand-font">AgroTrade</h4>
+                                    </div>
+                                    <h3 class="display-6 fw-bold brand-font text-white mb-3">Empowering Indian Agriculture.</h3>
+                                    <p class="text-light-50" style="color: #cbd5e1; font-size: 0.95rem; line-height: 1.6;">
+                                        Sign in to manage your crop harvests, process buyer orders, and access real-time AI market forecasting.
+                                    </p>
+                                </div>
+
+                                <div class="p-3 rounded-3" style="background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.15);">
+                                    <small class="d-block text-warning fw-bold mb-1"><i class="bi bi-shield-check me-1"></i> Verified Platform</small>
+                                    <small class="text-white-50" style="color: #dcfce7; font-size: 0.8rem;">Over 5,000+ growers and buyers connected directly across the nation.</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Form Container -->
+                        <div class="col-md-7 col-12">
+                            <div class="auth-form-container">
+                                <div class="mb-4">
+                                    <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill mb-2 small fw-bold">Welcome Back</span>
+                                    <h2 class="brand-font mb-1">Sign In to AgroTrade</h2>
+                                    <p class="text-muted small">Enter your account credentials to access your portal</p>
+                                </div>
+
+                                <form method="POST">
+                                    {% csrf_token %}
+
+                                    <!-- Email Address -->
+                                    <div class="mb-3">
+                                        <label class="form-label">Email Address</label>
+                                        <div class="input-with-icon">
+                                            <i class="bi bi-envelope input-icon"></i>
+                                            <input type="email" name="email" class="form-control" placeholder="name@example.com" required autocomplete="email">
+                                        </div>
+                                    </div>
+
+                                    <!-- Password -->
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <label class="form-label mb-0">Password</label>
+                                        </div>
+                                        <div class="input-with-icon mt-1">
+                                            <i class="bi bi-lock input-icon"></i>
+                                            <input type="password" id="loginPassword" name="password" class="form-control" placeholder="Your password" required autocomplete="current-password">
+                                            <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('loginPassword', this)">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Submit Button -->
+                                    <div class="d-grid mt-4">
+                                        <button type="submit" class="btn btn-agro-primary btn-lg shadow-sm">
+                                            <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Portal
+                                        </button>
+                                    </div>
+
+                                    <!-- Switch to Register -->
+                                    <div class="text-center mt-4 pt-2 border-top border-light-subtle">
+                                        <p class="mb-0 text-muted small">
+                                            Don't have an AgroTrade account yet?
+                                            <a href="{% url 'register' %}" class="fw-bold text-success text-decoration-none ms-1">
+                                                Create Account Free
+                                            </a>
+                                        </p>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePasswordVisibility(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const icon = btn.querySelector('i');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('bi-eye');
+        icon.classList.add('bi-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('bi-eye-slash');
+        icon.classList.add('bi-eye');
+    }
+}
+</script>
+
+{% endblock %}

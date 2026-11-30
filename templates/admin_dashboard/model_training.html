@@ -1,0 +1,53 @@
+{% extends 'admin_dashboard/base.html' %}
+
+{% block title %}Model Training - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mb-4">Model Training</h1>
+    
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Forecasting Model Status</h5>
+        </div>
+        <div class="card-body">
+            {% if model_available %}
+                <div class="alert alert-success">
+                    <strong>Model Available:</strong> Gradient Boosting Regressor
+                </div>
+                
+                {% if model_info %}
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Model Type:</strong> {{ model_info.model_type }}</p>
+                        <p><strong>Training Date:</strong> {{ model_info.training_date }}</p>
+                        <p><strong>Dataset Date Range:</strong> {{ model_info.dataset_date_range }}</p>
+                        <p><strong>Dataset Records:</strong> {{ model_info.dataset_records }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Training Records:</strong> {{ model_info.train_records }}</p>
+                        <p><strong>Test Records:</strong> {{ model_info.test_records }}</p>
+                        <p><strong>MAE:</strong> {{ model_info.test_metrics.mae|floatformat:2 }}</p>
+                        <p><strong>RMSE:</strong> {{ model_info.test_metrics.rmse|floatformat:2 }}</p>
+                        <p><strong>R²:</strong> {{ model_info.test_metrics.r2|floatformat:4 }}</p>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="mt-3">
+                    <p>To retrain the model, run the following command:</p>
+                    <pre class="bg-light p-3">python manage.py train_forecast_model</pre>
+                </div>
+            {% else %}
+                <div class="alert alert-warning">
+                    <strong>No Model Available:</strong> Forecasting model is not trained yet.
+                </div>
+                <div class="mt-3">
+                    <p>To train the model, run the following command:</p>
+                    <pre class="bg-light p-3">python manage.py train_forecast_model</pre>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

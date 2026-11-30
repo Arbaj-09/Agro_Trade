@@ -1,0 +1,23 @@
+{% extends 'admin_dashboard/base.html' %}
+
+{% block title %}Message Detail - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="mb-3">
+        <a href="{% url 'admin_contact_messages' %}" class="btn btn-secondary">← Back to Messages</a>
+    </div>
+    
+    <h1 class="mb-4">Message: {{ message.subject }}</h1>
+    
+    <div class="card">
+        <div class="card-body">
+            <p><strong>From:</strong> {{ message.name }} ({{ message.email }})</p>
+            <p><strong>Date:</strong> {{ message.created_at|date:"Y-m-d H:i" }}</p>
+            <hr>
+            <p><strong>Message:</strong></p>
+            <p>{{ message.message }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

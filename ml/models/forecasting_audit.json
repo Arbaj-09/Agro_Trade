@@ -1,0 +1,40 @@
+{
+  "leakage_checks": {
+    "random_split": false,
+    "future_target_leakage": false,
+    "rolling_features_past_only": true,
+    "min_max_price_excluded": true
+  },
+  "train_period": {
+    "start": "2008-01-02",
+    "end": "2014-12-23"
+  },
+  "validation_period": {
+    "start": "2014-12-23",
+    "end": "2016-03-28"
+  },
+  "test_period": {
+    "start": "2016-03-28",
+    "end": "2017-06-22"
+  },
+  "feature_list": [
+    "Crop_Encoded",
+    "State_Encoded",
+    "Market_Encoded",
+    "Year",
+    "Month",
+    "Day",
+    "DayOfYear",
+    "Lag1",
+    "Lag7",
+    "Lag30",
+    "RollingMean7",
+    "RollingMean30"
+  ],
+  "target": "Modal Price (Rs./Quintal)",
+  "model_metrics": {
+    "mae": 165.27778264926923,
+    "rmse": 513.3071959827662,
+    "r2": 0.6932768439397461
+  }
+}

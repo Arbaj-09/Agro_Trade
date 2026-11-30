@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout - AgroTrade{% endblock %}
+
+{% block extra_css %}
+<style>
+.checkout-stepper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 30px;
+}
+
+.step-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.step-indicator.active {
+    color: var(--primary);
+}
+
+.step-indicator .step-bubble {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+}
+
+.step-indicator.active .step-bubble {
+    background: var(--primary);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(21, 128, 61, 0.35);
+}
+
+.checkout-form-card {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    padding: 35px;
+    box-shadow: var(--shadow-sm);
+}
+
+.order-summary-box {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    padding: 28px;
+    box-shadow: var(--shadow-md);
+    position: sticky;
+    top: 95px;
+}
+
+.payment-method-card {
+    border: 2px solid var(--primary);
+    background: var(--primary-bg);
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 15px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+    <!-- Stepper indicator -->
+    <div class="checkout-stepper">
+        <div class="step-indicator">
+            <span class="step-bubble"><i class="bi bi-check"></i></span>
+            <span class="d-none d-sm-inline">1. Basket</span>
+        </div>
+        <i class="bi bi-chevron-right text-muted small"></i>
+        <div class="step-indicator active">
+            <span class="step-bubble">2</span>
+            <span>2. Delivery & Checkout</span>
+        </div>
+        <i class="bi bi-chevron-right text-muted small"></i>
+        <div class="step-indicator">
+            <span class="step-bubble">3</span>
+            <span class="d-none d-sm-inline">3. Confirmation</span>
+        </div>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="row g-4">
+            <!-- Left Column: Shipping & Delivery Info -->
+            <div class="col-lg-7">
+                <div class="checkout-form-card mb-4">
+                    <div class="d-flex align-items-center gap-2 mb-4">
+                        <div class="brand-icon-wrapper" style="width: 38px; height: 38px; font-size: 1.1rem;">
+                            <i class="bi bi-truck"></i>
+                        </div>
+                        <h4 class="mb-0 brand-font">Delivery Address</h4>
+                    </div>
+
+                    <div class="row g-3">
+                        <!-- Full Name -->
+                        <div class="col-md-6">
+                            <label class="form-label">Full Recipient Name <span class="text-danger">*</span></label>
+                            <input type="text" name="customer_name" class="form-control" value="{{ buyer.full_name }}" placeholder="Recipient full name" required>
+                        </div>
+
+                        <!-- Phone -->
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number <span class="text-danger">*</span></label>
+                            <input type="tel" name="phone" class="form-control" value="{{ buyer.phone }}" placeholder="10-digit mobile number" required>
+                        </div>
+
+                        <!-- Address -->
+                        <div class="col-12">
+                            <label class="form-label">Street / House Address <span class="text-danger">*</span></label>
+                            <textarea name="delivery_address" class="form-control" rows="3" placeholder="House/Flat number, road, area, landmarks..." required>{{ buyer.address }}</textarea>
+                        </div>
+
+                        <!-- City -->
+                        <div class="col-md-4">
+                            <label class="form-label">City / Town <span class="text-danger">*</span></label>
+                            <input type="text" name="city" class="form-control" value="{{ buyer.city }}" placeholder="City" required>
+                        </div>
+
+                        <!-- State -->
+                        <div class="col-md-4">
+                            <label class="form-label">State <span class="text-danger">*</span></label>
+                            <input type="text" name="state" class="form-control" value="{{ buyer.state }}" placeholder="State" required>
+                        </div>
+
+                        <!-- Pincode -->
+                        <div class="col-md-4">
+                            <label class="form-label">Postal Pincode <span class="text-danger">*</span></label>
+                            <input type="text" name="pincode" class="form-control" value="{{ buyer.pincode }}" placeholder="6-digit pincode" required>
+                        </div>
+                    </div>
+
+                    <!-- Payment Mode Selection -->
+                    <div class="mt-4 pt-3 border-top border-light-subtle">
+                        <h5 class="brand-font mb-2">Payment Method</h5>
+                        <p class="text-muted small mb-3">Safe settlement directly upon receipt of fresh produce.</p>
+
+                        <div class="payment-method-card">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="brand-icon-wrapper" style="width: 36px; height: 36px; background: #22c55e;">
+                                    <i class="bi bi-cash-stack"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-0 fw-bold">Cash on Delivery (COD)</h6>
+                                    <small class="text-muted">Pay comfortably when produce is delivered fresh at your door.</small>
+                                </div>
+                            </div>
+                            <span class="badge bg-success text-white rounded-pill px-3 py-2">
+                                <i class="bi bi-check2-circle me-1"></i> Active
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Order Summary & Confirmation Button -->
+            <div class="col-lg-5">
+                <div class="order-summary-box">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="brand-font mb-0">Order Summary</h5>
+                        <span class="badge bg-light text-muted border">{{ cart_items|length }} Item{{ cart_items|length|pluralize }}</span>
+                    </div>
+
+                    <!-- Itemized List -->
+                    <div class="mb-3 max-h-60 overflow-auto pe-1" style="max-height: 280px;">
+                        {% for item in cart_items %}
+                        <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-light-subtle">
+                            <div>
+                                <h6 class="mb-0 fw-semibold text-truncate" style="max-width: 200px;">
+                                    {{ item.product.name }}
+                                </h6>
+                                <small class="text-muted">
+                                    {{ item.quantity }} x ₹{{ item.product.price }} / {{ item.product.unit|default:"Kg" }}
+                                </small>
+                                <small class="d-block text-success" style="font-size: 0.72rem;">
+                                    {% if item.product.farmer %}
+                                        Sold by {{ item.product.farmer.full_name }}
+                                    {% else %}
+                                        AgroTrade Direct
+                                    {% endif %}
+                                </small>
+                            </div>
+                            <span class="fw-bold text-dark">₹{{ item.subtotal }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Pricing breakdown -->
+                    <div class="d-flex justify-content-between text-muted small mb-2">
+                        <span>Items Subtotal</span>
+                        <span>₹{{ total_amount }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted small mb-2">
+                        <span>Express Direct Logistics</span>
+                        <span class="text-success fw-bold">FREE</span>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted small mb-3">
+                        <span>Farmer Support Levy</span>
+                        <span>₹0.00</span>
+                    </div>
+
+                    <hr class="my-3">
+
+                    <div class="d-flex justify-content-between align-items-baseline mb-4">
+                        <span class="fs-5 fw-bold brand-font">Total Payable</span>
+                        <span class="display-6 fw-bold text-success brand-font">₹{{ total_amount }}</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-agro-accent btn-lg w-100 shadow mb-3">
+                        <i class="bi bi-bag-check-fill me-1"></i> Place Order (Cash on Delivery)
+                    </button>
+
+                    <div class="d-flex align-items-center justify-content-center gap-2 text-muted small">
+                        <i class="bi bi-shield-lock-fill text-success"></i>
+                        <span>100% Encrypted & Safe Ordering</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

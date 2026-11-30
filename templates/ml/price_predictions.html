@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Price Predictions - AgroTrade{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Price Predictions</h1>
+    
+    <div class="alert alert-success">
+        <strong>Success!</strong> Generated {{ total_generated }} price predictions.
+    </div>
+    
+    <div class="card">
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Current Price</th>
+                        <th>Predicted Price</th>
+                        <th>Confidence</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pred in predictions %}
+                    <tr>
+                        <td>{{ pred.product.name }}</td>
+                        <td>₹{{ pred.product.price }}</td>
+                        <td>₹{{ pred.predicted_price }}</td>
+                        <td>
+                            {% if pred.confidence >= 0.7 %}
+                                <span class="badge bg-success">{{ pred.confidence|floatformat:2 }}</span>
+                            {% elif pred.confidence >= 0.4 %}
+                                <span class="badge bg-warning">{{ pred.confidence|floatformat:2 }}</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ pred.confidence|floatformat:2 }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ pred.notes }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5">No predictions generated</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <a href="{% url 'ml_dashboard' %}" class="btn btn-secondary mt-3">Back to ML Dashboard</a>
+</div>
+{% endblock %}

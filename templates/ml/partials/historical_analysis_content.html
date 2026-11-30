@@ -1,0 +1,342 @@
+{% comment %}
+Shared partial for historical analysis content
+Used by both public and admin templates
+{% endcomment %}
+
+<!-- Data Source Information -->
+<div class="alert alert-info">
+    <h5>📈 Data Sources</h5>
+    <p><strong>Historical Dataset:</strong> AGMARKNET (Government of India) via GitHub repository iancovert/Agmarknet</p>
+    {% if date_range %}
+    <p><strong>Historical Coverage:</strong> {{ date_range.0|date:"d M Y" }} to {{ date_range.1|date:"d M Y" }}</p>
+    {% else %}
+    <p><strong>Historical Coverage:</strong> Historical dataset not available</p>
+    {% endif %}
+    <p><strong>Current Market:</strong> Official Government of India AGMARKNET API (data.gov.in) for recent prices</p>
+    <p class="mb-0"><strong>Note:</strong> Historical data ends in 2017. For 2026 prices, see Current Market Observations below.</p>
+</div>
+
+<!-- Date Error -->
+{% if date_error %}
+<div class="alert alert-danger">
+    <h5>⚠️ Invalid Date Range</h5>
+    <p>{{ date_error }}</p>
+</div>
+{% endif %}
+
+<!-- Filter Form -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <form method="get" class="card">
+            <div class="card-body">
+                <h5>Filter Historical Data</h5>
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Crop</label>
+                        <select name="crop" class="form-select">
+                            <option value="">All Crops</option>
+                            {% for crop_item in available_crops %}
+                            <option value="{{ crop_item }}" {% if crop == crop_item %}selected{% endif %}>{{ crop_item }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">State</label>
+                        <select name="state" class="form-select">
+                            <option value="">All States</option>
+                            {% for state_item in available_states %}
+                            <option value="{{ state_item }}" {% if state == state_item %}selected{% endif %}>{{ state_item }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">Start Date</label>
+                        <input type="date" name="start_date" class="form-control" value="{{ start_date|default:'' }}">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">End Date</label>
+                        <input type="date" name="end_date" class="form-control" value="{{ end_date|default:'' }}">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Analyze</button>
+                <a href="{% url 'historical_analysis' %}" class="btn btn-secondary">Clear Filters</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Selected Filters Summary -->
+{% if crop or state or market or start_date or end_date %}
+<div class="alert alert-secondary">
+    <h6>🔍 Selected Filters</h6>
+    <div class="row">
+        {% if crop %}<div class="col-md-2"><strong>Crop:</strong> {{ crop }}</div>{% endif %}
+        {% if state %}<div class="col-md-2"><strong>State:</strong> {{ state }}</div>{% endif %}
+        {% if market %}<div class="col-md-2"><strong>Market:</strong> {{ market }}</div>{% endif %}
+        {% if start_date %}<div class="col-md-2"><strong>Start:</strong> {{ start_date }}</div>{% endif %}
+        {% if end_date %}<div class="col-md-2"><strong>End:</strong> {{ end_date }}</div>{% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Current Market Observations (2026 data) -->
+{% if current_observations %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">📊 Official Current Market Observations</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Source:</strong> {{ current_observations.source }}</p>
+                <p><strong>Records Found:</strong> {{ current_observations.count }}</p>
+                {% if current_observations.fetched_at %}
+                <p><strong>Fetched At:</strong> {{ current_observations.fetched_at }}</p>
+                {% endif %}
+                {% if current_observations.is_cached %}
+                <p class="text-warning"><strong>Note:</strong> This data is from cache and may be stale.</p>
+                {% endif %}
+
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>State</th>
+                                <th>District</th>
+                                <th>Market</th>
+                                <th>Commodity</th>
+                                <th>Variety</th>
+                                <th>Min Price</th>
+                                <th>Max Price</th>
+                                <th>Modal Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in current_observations.records %}
+                            <tr>
+                                <td>{{ record.arrival_date }}</td>
+                                <td>{{ record.state }}</td>
+                                <td>{{ record.district }}</td>
+                                <td>{{ record.market }}</td>
+                                <td>{{ record.commodity }}</td>
+                                <td>{{ record.variety }}</td>
+                                <td>₹{{ record.min_price|floatformat:2 }}</td>
+                                <td>₹{{ record.max_price|floatformat:2 }}</td>
+                                <td><strong>₹{{ record.modal_price|floatformat:2 }}</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% elif crop and not date_error %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h6>📊 Official Current Market Observations</h6>
+                <p class="text-muted">No current market observations found for <strong>{{ crop }}</strong> in <strong>{{ state|default:"all states" }}</strong>.</p>
+                <p class="text-muted">This may be because:</p>
+                <ul class="text-muted">
+                    <li>The selected state ({{ state }}) is not currently available in the live AGMARKNET API feed</li>
+                    <li>The selected commodity ({{ crop }}) is not currently available in the live AGMARKNET API feed (try "Paddy" instead of "Rice")</li>
+                    <li>No records match the selected crop/state combination in the current API feed</li>
+                    <li>The requested date range has no observations in the current feed</li>
+                </ul>
+                <p class="text-info small"><strong>Tip:</strong> The current AGMARKNET API feed has limited state coverage. Try states like Andhra Pradesh, Tamil Nadu, or Keralam. For Rice, try searching for "Paddy" instead. Check the Current Market page to see what data is currently available.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Historical Statistics -->
+{% if stats %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">📈 Historical Price Statistics (2008-2017 Dataset)</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Source:</strong> Historical AGMARKNET Dataset</p>
+                <p><strong>Period:</strong> {{ stats.earliest_date }} to {{ stats.latest_date }}</p>
+                <p><strong>Total Records:</strong> {{ stats.count }}</p>
+                <hr>
+                <div class="row">
+                    <div class="col-md-3">
+                        <p><strong>Average Price:</strong> ₹{{ stats.avg_price|floatformat:2 }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <p><strong>Min Price:</strong> ₹{{ stats.min_price|floatformat:2 }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <p><strong>Max Price:</strong> ₹{{ stats.max_price|floatformat:2 }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <p><strong>Median Price:</strong> ₹{{ stats.median_price|floatformat:2 }}</p>
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-md-6">
+                        <p><strong>Std Deviation:</strong> ₹{{ stats.std_price|floatformat:2 }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% elif crop and not date_error %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h6>📈 Historical Price Statistics</h6>
+                <p class="text-muted">No historical data available for the selected filters and date range.</p>
+                <p class="text-info"><strong>Historical Dataset Coverage:</strong> 01 January 2008 to 22 June 2017</p>
+                {% if start_date or end_date %}
+                <p class="text-info"><strong>Your Requested Range:</strong> {{ start_date|default:"earliest" }} to {{ end_date|default:"latest" }}</p>
+                {% if start_date and start_date > "2017-06-22" %}
+                <p class="text-warning"><strong>Note:</strong> The requested date range is outside the historical dataset coverage (ends in 2017). For recent prices, use the Current Market observations section below.</p>
+                {% endif %}
+                {% endif %}
+                <p class="text-muted small">If you selected a date within 2008-2017, try selecting a different crop, state, or market combination that has records in the historical dataset.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Recent Trend -->
+{% if recent_trend %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">📉 Recent Price Trend</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_trend.error %}
+                <p class="text-warning"><strong>Note:</strong> {{ recent_trend.error }}</p>
+                {% if recent_trend.single_date %}
+                <p><strong>Observation Date:</strong> {{ recent_trend.single_date }}</p>
+                <p><strong>Average Price:</strong> ₹{{ recent_trend.single_avg_price|floatformat:2 }}/quintal</p>
+                {% endif %}
+                {% if recent_trend.requested_start_date %}
+                <p><strong>Requested Range:</strong> {{ recent_trend.requested_start_date }} to {{ recent_trend.requested_end_date }}</p>
+                {% endif %}
+                {% if recent_trend.record_count %}
+                <p><strong>Total Records:</strong> {{ recent_trend.record_count }}</p>
+                {% endif %}
+                {% else %}
+                <p><strong>Source:</strong> {{ recent_trend.source }}</p>
+                <p><strong>Actual Date Range:</strong> {{ recent_trend.start_date }} to {{ recent_trend.end_date }}
+                {% if recent_trend.requested_start_date %} (Requested: {{ recent_trend.requested_start_date }} to {{ recent_trend.requested_end_date }}){% endif %}
+                </p>
+                <p><strong>Observations:</strong> {{ recent_trend.observation_count }} distinct date(s)</p>
+                {% if recent_trend.record_count %}
+                <p><strong>Total Records:</strong> {{ recent_trend.record_count }}</p>
+                {% endif %}
+                {% if recent_trend.actual_days_covered %}
+                <p><strong>Days Covered:</strong> {{ recent_trend.actual_days_covered }}</p>
+                {% endif %}
+                {% if recent_trend.aggregation_method %}
+                <p><strong>Aggregation:</strong> {{ recent_trend.aggregation_method }}</p>
+                {% endif %}
+                <hr>
+                <div class="row">
+                    <div class="col-md-3">
+                        <p><strong>Start Price:</strong> ₹{{ recent_trend.start_price|floatformat:2 }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <p><strong>End Price:</strong> ₹{{ recent_trend.end_price|floatformat:2 }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <p><strong>Price Change:</strong> ₹{{ recent_trend.price_change|floatformat:2 }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <p><strong>Percentage Change:</strong> {{ recent_trend.percentage_change|floatformat:2 }}%</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Yearly Trend -->
+{% if yearly_trend %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">📅 Historical Yearly Trend</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Source:</strong> Historical AGMARKNET Dataset</p>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Year</th>
+                                <th>Average Price (₹/Quintal)</th>
+                                <th>Observations</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in yearly_trend %}
+                            <tr>
+                                <td>{{ item.year }}</td>
+                                <td>₹{{ item.avg_price|floatformat:2 }}</td>
+                                <td>{{ item.observation_count }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Monthly Trend -->
+{% if monthly_trend %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">📆 Historical Monthly Trend</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Source:</strong> Historical AGMARKNET Dataset</p>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Average Price (₹/Quintal)</th>
+                                <th>Observations</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in monthly_trend %}
+                            <tr>
+                                <td>{{ item.month }}</td>
+                                <td>₹{{ item.avg_price|floatformat:2 }}</td>
+                                <td>{{ item.observation_count }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}

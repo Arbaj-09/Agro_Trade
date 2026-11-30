@@ -1,0 +1,45 @@
+{% extends 'admin_dashboard/base.html' %}
+
+{% block title %}Farmer Report - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mb-4">Farmer Report</h1>
+    
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Farmer Performance</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Farmer</th>
+                        <th>Email</th>
+                        <th>Total Products</th>
+                        <th>Active Products</th>
+                        <th>Total Orders</th>
+                        <th>Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stat in farmer_stats %}
+                    <tr>
+                        <td>{{ stat.farmer.full_name }}</td>
+                        <td>{{ stat.farmer.user.username }}</td>
+                        <td>{{ stat.total_products }}</td>
+                        <td>{{ stat.active_products }}</td>
+                        <td>{{ stat.total_orders }}</td>
+                        <td>₹{{ stat.revenue|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6">No farmers found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

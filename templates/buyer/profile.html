@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile - AgroTrade{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="bi bi-house me-1"></i>Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Profile Settings</li>
+        </ol>
+    </nav>
+
+    <div class="mb-4">
+        <h1 class="display-6 fw-bold brand-font mb-1">My Account Profile</h1>
+        <p class="text-muted small mb-0">Update your contact details and default delivery address.</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Edit Profile Form -->
+        <div class="col-lg-8">
+            <div class="agro-card p-4 shadow-sm">
+                <div class="d-flex align-items-center gap-2 mb-4">
+                    <div class="brand-icon-wrapper" style="width: 38px; height: 38px; font-size: 1.1rem;">
+                        <i class="bi bi-person-gear"></i>
+                    </div>
+                    <h5 class="brand-font mb-0">Personal & Delivery Details</h5>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="full_name" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="full_name" name="full_name" value="{{ buyer.full_name }}" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label">Contact Phone</label>
+                            <input type="text" class="form-control" id="phone" name="phone" value="{{ buyer.phone }}" required>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="address" class="form-label">Delivery Street Address</label>
+                            <textarea class="form-control" id="address" name="address" rows="3" required>{{ buyer.address }}</textarea>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="city" class="form-label">City</label>
+                            <input type="text" class="form-control" id="city" name="city" value="{{ buyer.city }}" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="state" class="form-label">State</label>
+                            <input type="text" class="form-control" id="state" name="state" value="{{ buyer.state }}" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="pincode" class="form-label">Pincode</label>
+                            <input type="text" class="form-control" id="pincode" name="pincode" value="{{ buyer.pincode }}" required>
+                        </div>
+
+                        <div class="col-12 mt-4">
+                            <button type="submit" class="btn btn-agro-primary px-4">
+                                <i class="bi bi-check2-circle me-1"></i> Save Changes
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Account Meta Info -->
+        <div class="col-lg-4">
+            <div class="agro-card p-4 shadow-sm">
+                <div class="text-center mb-4">
+                    <div class="user-avatar-circle mx-auto mb-2" style="width: 64px; height: 64px; font-size: 1.8rem;">
+                        {{ buyer.full_name|slice:":1" }}
+                    </div>
+                    <h5 class="brand-font mb-0">{{ buyer.full_name }}</h5>
+                    <span class="badge bg-info-subtle text-info-emphasis px-3 py-1 rounded-pill small mt-1">
+                        Buyer Account
+                    </span>
+                </div>
+
+                <div class="border-top pt-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted small">Registered Email:</span>
+                        <strong class="small text-truncate" style="max-width: 170px;">{{ buyer.user.email }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted small">Account Created:</span>
+                        <span class="small text-dark">{{ buyer.created_at|date:"M d, Y" }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

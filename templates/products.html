@@ -1,0 +1,281 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Fresh Produce Catalog - AgroTrade{% endblock %}
+
+{% block extra_css %}
+<style>
+.products-page-header {
+    background: linear-gradient(135deg, #14532d 0%, #15803d 100%);
+    color: #ffffff;
+    padding: 45px 0 40px;
+    margin-bottom: 35px;
+    border-bottom: 3px solid #22c55e;
+}
+
+.filter-card {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 30px;
+}
+
+.filter-input-group {
+    position: relative;
+}
+
+.filter-input-group .icon-addon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    pointer-events: none;
+}
+
+.filter-input-group .form-control,
+.filter-input-group .form-select {
+    padding-left: 38px;
+}
+
+.filter-badge-chip {
+    background: var(--primary-subtle);
+    color: var(--primary-dark);
+    border: 1px solid #bbf7d0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 6px;
+    margin-bottom: 6px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header Banner -->
+<header class="products-page-header">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2 small text-white-50">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-white-50 text-decoration-none"><i class="bi bi-house me-1"></i>Home</a></li>
+                <li class="breadcrumb-item active text-white" aria-current="page">Produce Catalog</li>
+            </ol>
+        </nav>
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center">
+            <div>
+                <h1 class="display-6 fw-bold text-white mb-1 brand-font">Fresh Farm Produce</h1>
+                <p class="text-light-50 mb-0" style="color: #dcfce7;">Priced fairly & harvested directly on order by certified local growers.</p>
+            </div>
+            <div class="mt-3 mt-md-0">
+                <span class="badge bg-white text-success px-3 py-2 rounded-pill fw-semibold shadow-sm">
+                    <i class="bi bi-patch-check-fill text-warning me-1"></i> Direct Farm Trade
+                </span>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="container pb-5">
+    <!-- Filter Card -->
+    <div class="filter-card">
+        <form method="GET" class="row g-3 align-items-end">
+            <!-- Search Keyword -->
+            <div class="col-lg-3 col-md-6">
+                <label class="form-label small text-muted mb-1">Search Keywords</label>
+                <div class="filter-input-group">
+                    <i class="bi bi-search icon-addon"></i>
+                    <input type="text" name="search" class="form-control" placeholder="Crop or produce name..." value="{{ search_query }}">
+                </div>
+            </div>
+
+            <!-- Category Selector -->
+            <div class="col-lg-2 col-md-6">
+                <label class="form-label small text-muted mb-1">Category</label>
+                <div class="filter-input-group">
+                    <i class="bi bi-tag icon-addon"></i>
+                    <select name="category" class="form-select">
+                        <option value="">All Categories</option>
+                        {% for category in categories %}
+                        <option value="{{ category.value }}" {% if category_filter == category.value %}selected{% endif %}>{{ category.label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- Price Range: Min -->
+            <div class="col-lg-2 col-md-3 col-6">
+                <label class="form-label small text-muted mb-1">Min Price (₹)</label>
+                <div class="filter-input-group">
+                    <i class="bi bi-currency-rupee icon-addon"></i>
+                    <input type="number" name="min_price" class="form-control" placeholder="Min" value="{{ min_price }}" min="0">
+                </div>
+            </div>
+
+            <!-- Price Range: Max -->
+            <div class="col-lg-2 col-md-3 col-6">
+                <label class="form-label small text-muted mb-1">Max Price (₹)</label>
+                <div class="filter-input-group">
+                    <i class="bi bi-currency-rupee icon-addon"></i>
+                    <input type="number" name="max_price" class="form-control" placeholder="Max" value="{{ max_price }}" min="0">
+                </div>
+            </div>
+
+            <!-- Sort By -->
+            <div class="col-lg-2 col-md-6">
+                <label class="form-label small text-muted mb-1">Sort Produce</label>
+                <div class="filter-input-group">
+                    <i class="bi bi-arrow-down-up icon-addon"></i>
+                    <select name="sort" class="form-select">
+                        <option value="">Default Order</option>
+                        <option value="price_low" {% if sort_by == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                        <option value="price_high" {% if sort_by == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                        <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest Harvests</option>
+                        <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Crop Name (A-Z)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Filter Button & Reset -->
+            <div class="col-lg-1 col-md-6 d-flex gap-2">
+                <button type="submit" class="btn btn-agro-primary w-100" title="Apply Filter">
+                    <i class="bi bi-funnel-fill"></i>
+                </button>
+                {% if search_query or category_filter or min_price or max_price or sort_by %}
+                <a href="{% url 'products' %}" class="btn btn-outline-secondary" title="Reset Filters">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+                {% endif %}
+            </div>
+        </form>
+
+        <!-- Active Filter Indicator Chips -->
+        {% if search_query or category_filter or min_price or max_price %}
+        <div class="mt-3 pt-3 border-top border-light-subtle d-flex align-items-center flex-wrap">
+            <span class="small text-muted me-2">Active Filters:</span>
+            {% if search_query %}
+                <span class="filter-badge-chip">Keyword: "{{ search_query }}"</span>
+            {% endif %}
+            {% if category_filter %}
+                <span class="filter-badge-chip">Category: {{ category_filter }}</span>
+            {% endif %}
+            {% if min_price %}
+                <span class="filter-badge-chip">Min: ₹{{ min_price }}</span>
+            {% endif %}
+            {% if max_price %}
+                <span class="filter-badge-chip">Max: ₹{{ max_price }}</span>
+            {% endif %}
+            <a href="{% url 'products' %}" class="small text-danger ms-2 text-decoration-none fw-bold">Clear All</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Product Grid Results -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <p class="text-muted mb-0 small">
+            Found <strong>{{ products|length }}</strong> produce item{{ products|length|pluralize }}
+        </p>
+    </div>
+
+    <div class="row g-4">
+        {% for product in products %}
+        <div class="col-md-6 col-lg-4">
+            <div class="product-card-modern">
+                <!-- Image Wrapper with Badges -->
+                <div class="image-wrapper">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" class="product-img" alt="{{ product.name }}" loading="lazy">
+                    {% else %}
+                        <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-muted">
+                            <i class="bi bi-image fs-1 mb-2 opacity-50"></i>
+                            <span class="small">Farm Fresh Direct</span>
+                        </div>
+                    {% endif %}
+
+                    <!-- Stock Status Badge -->
+                    {% if product.stock > 0 %}
+                        <span class="stock-badge bg-success text-white">
+                            <i class="bi bi-check-circle-fill me-1"></i> {{ product.stock }} {{ product.unit|default:"Kg" }} available
+                        </span>
+                    {% else %}
+                        <span class="stock-badge bg-danger text-white">
+                            <i class="bi bi-x-circle-fill me-1"></i> Out of Stock
+                        </span>
+                    {% endif %}
+
+                    <!-- Category Badge -->
+                    <span class="category-badge">
+                        {{ product.category_display|default:product.category }}
+                    </span>
+                </div>
+
+                <!-- Card Body -->
+                <div class="card-content">
+                    <div class="farmer-info">
+                        <i class="bi bi-geo-alt-fill text-success"></i>
+                        {% if product.farmer %}
+                            <span>{{ product.farmer.full_name }} &bull; {{ product.farmer.city }}, {{ product.farmer.state }}</span>
+                        {% else %}
+                            <span>AgroTrade Admin Listing</span>
+                        {% endif %}
+                    </div>
+
+                    <a href="{% url 'product_details' product.id %}" class="product-title text-decoration-none">
+                        {{ product.name }}
+                    </a>
+
+                    <p class="product-desc">
+                        {{ product.description|default:"Locally cultivated agricultural produce directly from registered farmer fields." }}
+                    </p>
+
+                    <!-- Price & Fair Trade Tag -->
+                    <div class="price-section">
+                        <div>
+                            <span class="price-tag">₹{{ product.price }}</span>
+                            <span class="unit-tag">/ {{ product.unit|default:"Kg" }}</span>
+                        </div>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1 small">
+                            <i class="bi bi-shield-check"></i> Fair Priced
+                        </span>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'product_details' product.id %}" class="btn btn-agro-outline w-100 btn-sm">
+                            <i class="bi bi-eye"></i> View Details
+                        </a>
+
+                        {% if user.is_authenticated and user.buyer_profile and product.stock > 0 %}
+                        <a href="{% url 'add_to_cart' product.id %}" class="btn btn-agro-primary w-100 btn-sm">
+                            <i class="bi bi-cart-plus"></i> Add to Cart
+                        </a>
+                        {% elif user.is_authenticated and user.buyer_profile %}
+                        <button class="btn btn-secondary w-100 btn-sm" disabled>Out of Stock</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <div class="p-5 agro-card text-center max-w-md mx-auto my-4">
+                <i class="bi bi-search text-muted fs-1 mb-3"></i>
+                <h4 class="brand-font">No Produce Matches Your Filter</h4>
+                <p class="text-muted">Try adjusting your search terms, removing price constraints, or selecting a different category.</p>
+                <a href="{% url 'products' %}" class="btn btn-agro-primary">
+                    <i class="bi bi-arrow-clockwise"></i> Reset All Filters
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

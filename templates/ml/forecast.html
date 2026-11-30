@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}Future Forecast - AgroTrade{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Future Price Forecast</h1>
+
+    <div class="alert alert-warning">
+        <h5>⚠️ ML PREDICTION DISCLAIMER</h5>
+        <p><strong>These values are ML-generated forecasts, NOT actual market prices.</strong></p>
+        <p>Predictions are based on historical AGMARKNET data ({{ model_info.dataset_date_range }}) using a GradientBoostingRegressor model.</p>
+        <p>Actual market prices may differ due to weather, demand, supply, policy changes, and other factors.</p>
+    </div>
+
+    {% if model_info %}
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Model Information</h5>
+                    <p><strong>Algorithm:</strong> {{ model_info.model_type }}</p>
+                    <p><strong>Training Date:</strong> {{ model_info.training_date }}</p>
+                    <p><strong>Training Records:</strong> {{ model_info.train_records }}</p>
+                    <p><strong>Test Records:</strong> {{ model_info.test_records }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Model Performance</h5>
+                    <p><strong>MAE:</strong> {{ model_info.test_metrics.mae|floatformat:2 }}</p>
+                    <p><strong>RMSE:</strong> {{ model_info.test_metrics.rmse|floatformat:2 }}</p>
+                    <p><strong>R² Score:</strong> {{ model_info.test_metrics.r2|floatformat:4 }}</p>
+                    <p><strong>Baseline R²:</strong> {{ model_info.baseline_metrics.r2|floatformat:4 }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <form method="post" class="card">
+                {% csrf_token %}
+                <div class="card-body">
+                    <h5>Generate Forecast</h5>
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Crop</label>
+                            <select name="crop" class="form-select" required>
+                                <option value="">Select Crop</option>
+                                {% for crop in available_crops %}
+                                <option value="{{ crop }}">{{ crop }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">State</label>
+                            <select name="state" class="form-select" required>
+                                <option value="">Select State</option>
+                                {% for state in available_states %}
+                                <option value="{{ state }}">{{ state }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Market</label>
+                            <select name="market" class="form-select" required>
+                                <option value="">Select Market</option>
+                                {% for market in available_markets %}
+                                <option value="{{ market }}">{{ market }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Forecast Horizon</label>
+                            <select name="horizon" class="form-select">
+                                <option value="7">7 Days</option>
+                                <option value="30">30 Days</option>
+                                <option value="90">90 Days</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Generate Forecast</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if forecast_result %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5>🎯 Forecast Results</h5>
+                    <p><strong>Crop:</strong> {{ forecast_result.crop }}</p>
+                    <p><strong>State:</strong> {{ forecast_result.state }}</p>
+                    <p><strong>Market:</strong> {{ forecast_result.market }}</p>
+                    <p><strong>Horizon:</strong> {{ forecast_result.horizon }} days</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Forecast Statistics</h5>
+                    <p><strong>Minimum Price:</strong> ₹{{ forecast_result.statistics.min_price|floatformat:2 }}</p>
+                    <p><strong>Maximum Price:</strong> ₹{{ forecast_result.statistics.max_price|floatformat:2 }}</p>
+                    <p><strong>Average Price:</strong> ₹{{ forecast_result.statistics.avg_price|floatformat:2 }}</p>
+                    <p><strong>Change:</strong> ₹{{ forecast_result.statistics.change|floatformat:2 }} ({{ forecast_result.statistics.change_percent|floatformat:2 }}%)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Predicted Prices (₹ per quintal)</h5>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Predicted Price</th>
+                                    <th>Unit</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for forecast in forecast_result.forecasts %}
+                                <tr>
+                                    <td>{{ forecast.date }}</td>
+                                    <td><strong>₹{{ forecast.predicted_price|floatformat:2 }}</strong></td>
+                                    <td>per quintal</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="alert alert-warning mt-3">
+                        <small><strong>Important:</strong> These are ML predictions based on historical patterns. For actual current market prices, use the Current Market section.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="mt-4">
+        <a href="{% url 'ml_dashboard' %}" class="btn btn-secondary">Back to ML Dashboard</a>
+    </div>
+</div>
+{% endblock %}

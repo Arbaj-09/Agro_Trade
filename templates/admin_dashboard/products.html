@@ -1,0 +1,101 @@
+{% extends 'admin_dashboard/base.html' %}
+
+{% block title %}Products - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mb-4">Products Management</h1>
+    
+    <!-- Search and Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-3">
+                    <input type="text" name="search" class="form-control" placeholder="Search products..." value="{{ search_query }}">
+                </div>
+                <div class="col-md-2">
+                    <select name="farmer" class="form-select">
+                        <option value="">All Farmers</option>
+                        {% for farmer in farmers %}
+                        <option value="{{ farmer.id }}" {% if farmer_filter == farmer.id|stringformat:"s" %}selected{% endif %}>{{ farmer.full_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="category" class="form-select">
+                        <option value="">All Categories</option>
+                        {% for category in categories %}
+                        <option value="{{ category.id }}" {% if category_filter == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="active" class="form-select">
+                        <option value="">All Status</option>
+                        <option value="active" {% if active_filter == 'active' %}selected{% endif %}>Active</option>
+                        <option value="inactive" {% if active_filter == 'inactive' %}selected{% endif %}>Inactive</option>
+                    </select>
+                </div>
+                <div class="col-md-1">
+                    <button type="submit" class="btn btn-agro w-100">Search</button>
+                </div>
+                <div class="col-md-2">
+                    <a href="{% url 'admin_products' %}" class="btn btn-secondary w-100">Clear</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Products Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">All Products ({{ products.count }})</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Farmer</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td>{{ product.name }}</td>
+                        <td>{{ product.farmer.full_name|default:"-" }}</td>
+                        <td>{{ product.category_fk.name|default:"-" }}</td>
+                        <td>₹{{ product.price }}</td>
+                        <td>{{ product.stock }}</td>
+                        <td>
+                            {% if product.is_active %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ product.created_at|date:"Y-m-d" }}</td>
+                        <td>
+                            <a href="{% url 'admin_product_detail' product.id %}" class="btn btn-sm btn-info">View</a>
+                            <a href="{% url 'admin_product_toggle_active' product.id %}" class="btn btn-sm btn-warning">
+                                {% if product.is_active %}Disable{% else %}Enable{% endif %}
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8">No products found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

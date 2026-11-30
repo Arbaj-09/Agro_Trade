@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} - AgroTrade{% endblock %}
+
+{% block extra_css %}
+<style>
+.product-detail-card {
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-xl);
+    padding: 35px;
+    box-shadow: var(--shadow-md);
+}
+
+.product-gallery-img {
+    width: 100%;
+    height: 440px;
+    object-fit: cover;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.product-gallery-img:hover {
+    transform: scale(1.02);
+}
+
+.farmer-seller-card {
+    background: var(--primary-bg);
+    border: 1px solid #bbf7d0;
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+    margin: 20px 0;
+}
+
+.price-highlight-box {
+    background: #f8fafc;
+    border-radius: var(--radius-md);
+    padding: 18px 24px;
+    border: 1px dashed var(--border-color);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 20px 0;
+}
+
+.trust-badge-row {
+    background: #f8fafc;
+    border-radius: var(--radius-md);
+    padding: 16px;
+    border: 1px solid var(--border-color);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+    <!-- Breadcrumb Navigation -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}"><i class="bi bi-house me-1"></i>Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'products' %}">Produce</a></li>
+            <li class="breadcrumb-item active text-truncate" aria-current="page">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <!-- Main Product Detail Card -->
+    <div class="product-detail-card mb-5">
+        <div class="row g-5 align-items-center">
+            <!-- Left: Product Image & Freshness Badges -->
+            <div class="col-lg-6">
+                <div class="position-relative">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" class="product-gallery-img" alt="{{ product.name }}">
+                    {% else %}
+                        <div class="product-gallery-img bg-light d-flex flex-column align-items-center justify-content-center text-muted">
+                            <i class="bi bi-image fs-1 opacity-50 mb-2"></i>
+                            <span>No High-Res Image Available</span>
+                        </div>
+                    {% endif %}
+
+                    <!-- Stock Status Badge -->
+                    <div class="position-absolute top-0 start-0 m-3">
+                        {% if product.stock > 0 %}
+                            <span class="badge bg-success px-3 py-2 rounded-pill shadow-sm">
+                                <i class="bi bi-check-circle-fill me-1"></i> {{ product.stock }} {{ product.unit|default:"Kg" }} Available
+                            </span>
+                        {% else %}
+                            <span class="badge bg-danger px-3 py-2 rounded-pill shadow-sm">
+                                <i class="bi bi-x-circle-fill me-1"></i> Out of Stock
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Trust Badges Strip -->
+                <div class="trust-badge-row mt-4">
+                    <div class="row text-center g-2">
+                        <div class="col-4">
+                            <i class="bi bi-patch-check-fill text-success fs-5 mb-1 d-block"></i>
+                            <span class="small fw-bold d-block">100% Quality</span>
+                            <small class="text-muted" style="font-size: 0.72rem;">Field Tested</small>
+                        </div>
+                        <div class="col-4 border-start border-end">
+                            <i class="bi bi-truck text-primary fs-5 mb-1 d-block"></i>
+                            <span class="small fw-bold d-block">Farm Transit</span>
+                            <small class="text-muted" style="font-size: 0.72rem;">Direct to Buyer</small>
+                        </div>
+                        <div class="col-4">
+                            <i class="bi bi-shield-lock-fill text-warning fs-5 mb-1 d-block"></i>
+                            <span class="small fw-bold d-block">Secure Pay</span>
+                            <small class="text-muted" style="font-size: 0.72rem;">Safe Trade</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Product Details & Purchase Actions -->
+            <div class="col-lg-6">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-success-subtle text-success fw-bold px-3 py-1 rounded-pill">
+                        {{ product.category_display|default:product.category|default:"Fresh Harvest" }}
+                    </span>
+                    <span class="badge bg-light text-muted border px-2 py-1 rounded-pill small">
+                        Item ID: #{{ product.id }}
+                    </span>
+                </div>
+
+                <h1 class="display-6 fw-bold mb-2 brand-font">{{ product.name }}</h1>
+
+                <!-- Price Box -->
+                <div class="price-highlight-box">
+                    <div>
+                        <span class="display-6 fw-bold text-success brand-font">₹{{ product.price }}</span>
+                        <span class="text-muted fs-6">/ {{ product.unit|default:"Kg" }}</span>
+                    </div>
+                    <span class="badge bg-warning-subtle text-dark border border-warning-subtle px-3 py-2 rounded-pill">
+                        <i class="bi bi-cpu me-1"></i> AI Fair Price Guaranteed
+                    </span>
+                </div>
+
+                <!-- Farmer Seller Information Card -->
+                <div class="farmer-seller-card">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="brand-icon-wrapper" style="width: 48px; height: 48px; font-size: 1.4rem;">
+                            👨‍🌾
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex align-items-center gap-2">
+                                <h6 class="mb-0 fw-bold">
+                                    {% if product.farmer %}
+                                        {{ product.farmer.full_name }}
+                                    {% else %}
+                                        AgroTrade Farm Collective
+                                    {% endif %}
+                                </h6>
+                                <span class="badge bg-success text-white" style="font-size: 0.7rem;">Verified Grower</span>
+                            </div>
+                            <small class="text-muted d-block mt-1">
+                                <i class="bi bi-geo-alt-fill text-danger me-1"></i>
+                                {% if product.farmer %}
+                                    {{ product.farmer.city }}, {{ product.farmer.state }}
+                                {% else %}
+                                    Direct Listing (Maharashtra)
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="mb-4">
+                    <h6 class="fw-bold text-dark mb-2">About This Harvest:</h6>
+                    <p class="text-muted" style="line-height: 1.7;">
+                        {{ product.description|default:"Cultivated with care by local registered farmers following sustainable agricultural practices. Harvested and inspected for maximum nutritional value and pristine freshness." }}
+                    </p>
+                </div>
+
+                <!-- Purchase Buttons -->
+                <div class="mt-4 pt-3 border-top border-light-subtle">
+                    {% if user.is_authenticated and user.buyer_profile %}
+                        {% if product.stock > 0 %}
+                        <form method="POST" action="{% url 'add_to_cart' product.id %}">
+                            {% csrf_token %}
+                            <div class="row g-3 align-items-end mb-3">
+                                <div class="col-sm-5">
+                                    <label for="product-quantity" class="form-label small fw-bold mb-1">
+                                        Quantity (in {{ product.unit|default:"Kg" }}):
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-light"><i class="bi bi-basket"></i></span>
+                                        <input id="product-quantity" name="quantity" type="number" class="form-control" value="1" min="1" max="{{ product.stock }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-sm-7 d-grid">
+                                    <button type="submit" class="btn btn-agro-primary btn-lg">
+                                        <i class="bi bi-cart-plus-fill me-1"></i> Add to Cart
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                        <div class="d-grid">
+                            <a href="{% url 'buy_now' product.id %}" class="btn btn-agro-accent btn-lg">
+                                <i class="bi bi-lightning-charge-fill me-1"></i> Buy Now Instantly
+                            </a>
+                        </div>
+                        {% else %}
+                        <button class="btn btn-secondary btn-lg w-100" disabled>
+                            <i class="bi bi-x-circle me-1"></i> Currently Out of Stock
+                        </button>
+                        {% endif %}
+                    {% elif user.is_authenticated and user.farmer_profile %}
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i> You are logged in as a <strong>Farmer</strong>. Produce purchasing is available through Buyer accounts.
+                        </div>
+                    {% else %}
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-agro-primary btn-lg">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Login to Buy Fresh Produce
+                            </a>
+                            <a href="{% url 'register' %}" class="btn btn-agro-outline">
+                                New here? Create a free Buyer Account
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommendations Section -->
+    {% if recommendations %}
+    <section class="mt-5 pt-3">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <span class="badge bg-warning-subtle text-dark px-3 py-1 rounded-pill mb-1 small fw-bold">
+                    <i class="bi bi-stars"></i> Smart Recommendations
+                </span>
+                <h3 class="brand-font mb-0">Similar Farm Harvests You May Like</h3>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            {% for rec_product in recommendations %}
+            <div class="col-md-6 col-lg-3">
+                <div class="product-card-modern">
+                    <div class="image-wrapper" style="height: 180px;">
+                        {% if rec_product.image %}
+                            <img src="{{ rec_product.image.url }}" class="product-img" alt="{{ rec_product.name }}">
+                        {% else %}
+                            <div class="w-100 h-100 d-flex align-items-center justify-content-center text-muted">
+                                <i class="bi bi-image fs-2 opacity-50"></i>
+                            </div>
+                        {% endif %}
+                        <span class="stock-badge bg-success text-white" style="font-size: 0.7rem;">
+                            {{ rec_product.stock }} {{ rec_product.unit|default:"Kg" }}
+                        </span>
+                    </div>
+                    <div class="card-content p-3">
+                        <h6 class="product-title mb-1" style="font-size: 1rem;">{{ rec_product.name }}</h6>
+                        <div class="price-section py-2 mb-2">
+                            <span class="price-tag" style="font-size: 1.2rem;">₹{{ rec_product.price }}</span>
+                            <span class="unit-tag small">/ {{ rec_product.unit|default:"Kg" }}</span>
+                        </div>
+                        <a href="{% url 'product_details' rec_product.id %}" class="btn btn-agro-outline btn-sm w-100">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+
+{% endblock %}

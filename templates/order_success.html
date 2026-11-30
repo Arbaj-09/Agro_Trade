@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order Confirmed - AgroTrade{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-9">
+            <div class="agro-card p-5 text-center shadow-lg">
+                <!-- Success Animated Icon -->
+                <div class="brand-icon-wrapper mx-auto mb-4" style="width: 80px; height: 80px; font-size: 2.5rem; background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);">
+                    <i class="bi bi-check2"></i>
+                </div>
+
+                <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill mb-2 fw-semibold">
+                    Harvest Request Confirmed
+                </span>
+
+                <h2 class="display-6 fw-bold brand-font mb-2">Thank You for Your Order!</h2>
+                <p class="text-muted fs-6 mb-4">
+                    Your fresh produce order has been transmitted directly to our local farmer network. They will harvest and prepare your items fresh for express transit.
+                </p>
+
+                <!-- Order Timeline Progress -->
+                <div class="p-4 bg-light rounded-4 border text-start mb-4">
+                    <h6 class="fw-bold text-dark mb-3">Order Journey</h6>
+                    <div class="d-flex justify-content-between text-center position-relative">
+                        <div class="position-relative z-1">
+                            <span class="badge bg-success rounded-circle p-2 mb-1"><i class="bi bi-receipt"></i></span>
+                            <small class="d-block fw-bold text-success">Confirmed</small>
+                        </div>
+                        <div class="position-relative z-1">
+                            <span class="badge bg-secondary rounded-circle p-2 mb-1"><i class="bi bi-basket2"></i></span>
+                            <small class="d-block text-muted">Harvesting</small>
+                        </div>
+                        <div class="position-relative z-1">
+                            <span class="badge bg-secondary rounded-circle p-2 mb-1"><i class="bi bi-truck"></i></span>
+                            <small class="d-block text-muted">Dispatched</small>
+                        </div>
+                        <div class="position-relative z-1">
+                            <span class="badge bg-secondary rounded-circle p-2 mb-1"><i class="bi bi-house-check"></i></span>
+                            <small class="d-block text-muted">Delivered</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
+                    <a href="{% url 'buyer_orders' %}" class="btn btn-agro-primary btn-lg">
+                        <i class="bi bi-box-seam me-1"></i> Track Order in Dashboard
+                    </a>
+                    <a href="{% url 'products' %}" class="btn btn-agro-outline btn-lg">
+                        <i class="bi bi-basket me-1"></i> Continue Shopping
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

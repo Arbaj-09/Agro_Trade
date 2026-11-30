@@ -1,0 +1,56 @@
+{% extends 'admin_dashboard/base.html' %}
+
+{% block title %}Buyer Detail - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="mb-3">
+        <a href="{% url 'admin_buyers' %}" class="btn btn-secondary">← Back to Buyers</a>
+    </div>
+    
+    <h1 class="mb-4">Buyer: {{ buyer.full_name }}</h1>
+    
+    <!-- Buyer Information -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Buyer Information</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Name:</strong> {{ buyer.full_name }}</p>
+                    <p><strong>Email:</strong> {{ buyer.user.username }}</p>
+                    <p><strong>Phone:</strong> {{ buyer.phone }}</p>
+                    <p><strong>Address:</strong> {{ buyer.address }}</p>
+                    <p><strong>City:</strong> {{ buyer.city }}</p>
+                    <p><strong>State:</strong> {{ buyer.state }}</p>
+                    <p><strong>Pincode:</strong> {{ buyer.pincode }}</p>
+                    <p><strong>Joined:</strong> {{ buyer.created_at|date:"Y-m-d H:i" }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Total Orders:</strong> {{ total_orders }}</p>
+                    <p><strong>Pending Orders:</strong> {{ pending_orders }}</p>
+                    <p><strong>Delivered Orders:</strong> {{ delivered_orders }}</p>
+                    <p><strong>Total Spending:</strong> ₹{{ total_spending|floatformat:2 }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Actions -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <a href="{% url 'admin_buyer_edit' buyer.id %}" class="btn btn-agro">Edit Profile</a>
+            <a href="{% url 'admin_buyer_reset_password' buyer.id %}" class="btn btn-warning">Reset Password</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

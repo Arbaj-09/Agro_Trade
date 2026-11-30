@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Model Unavailable - AgroTrade{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card bg-warning">
+                <div class="card-body text-center">
+                    <h1 class="display-1">⚠️</h1>
+                    <h2 class="card-title">Price Prediction Model Unavailable</h2>
+                    <p class="card-text">
+                        The crop price prediction model is not currently trained.
+                    </p>
+                    <hr>
+                    <p class="mb-0">
+                        <strong>To train the model, run:</strong><br>
+                        <code>python manage.py train_price_model</code>
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-4 text-center">
+                <a href="{% url 'ml_dashboard' %}" class="btn btn-primary">Back to ML Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

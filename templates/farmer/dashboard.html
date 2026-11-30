@@ -1,0 +1,599 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Farmer Dashboard - AgroTrade{% endblock %}
+
+{% block extra_css %}
+<style>
+.card-stat {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+}
+.card-stat:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+}
+.stat-icon {
+    font-size: 2.2rem;
+    opacity: 0.8;
+}
+.section-title {
+    color: var(--primary-dark);
+    font-weight: 700;
+    font-family: 'Outfit', sans-serif;
+    border-bottom: 2px solid var(--primary-subtle);
+    padding-bottom: 8px;
+    margin-bottom: 22px;
+}
+.order-badge {
+    font-size: 0.8rem;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mb-0">Farmer Dashboard</h1>
+        <span class="badge bg-success">Welcome, {{ request.user.farmer_profile.full_name }}</span>
+    </div>
+    
+    <!-- Business Overview Cards -->
+    <h4 class="section-title">Business Overview</h4>
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card card-stat bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-1">Total Products</h6>
+                            <h3 class="card-text mb-0">{{ total_products }}</h3>
+                        </div>
+                        <div class="stat-icon">🌾</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card card-stat bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-1">Active Products</h6>
+                            <h3 class="card-text mb-0">{{ active_products }}</h3>
+                        </div>
+                        <div class="stat-icon">✅</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card card-stat bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-1">Total Stock</h6>
+                            <h3 class="card-text mb-0">{{ total_stock }}</h3>
+                        </div>
+                        <div class="stat-icon">📦</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card card-stat bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title mb-1">Total Revenue</h6>
+                            <h3 class="card-text mb-0">₹{{ total_revenue }}</h3>
+                        </div>
+                        <div class="stat-icon">💰</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Order Analytics -->
+    <h4 class="section-title">Order Analytics</h4>
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Monthly Revenue (Last 6 Months)</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="revenueChart" height="200" data-labels='[{% for item in monthly_revenue_chart %}"{{ item.month }}"{% if not forloop.last %},{% endif %}{% endfor %}]' data-data='[{% for item in monthly_revenue_chart %}{{ item.revenue }}{% if not forloop.last %},{% endif %}{% endfor %}]'></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Order Status</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="orderStatusChart" height="200" data-pending="{{ pending_orders }}" data-confirmed="{{ confirmed_orders }}" data-processing="{{ processing_orders }}" data-shipped="{{ shipped_orders }}" data-delivered="{{ delivered_orders }}" data-cancelled="{{ cancelled_orders }}"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Order Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-2 mb-2">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Orders</h6>
+                    <h4>{{ total_orders }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 mb-2">
+            <div class="card text-center border-warning">
+                <div class="card-body">
+                    <h6 class="text-muted">Pending</h6>
+                    <h4 class="text-warning">{{ pending_orders }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 mb-2">
+            <div class="card text-center border-info">
+                <div class="card-body">
+                    <h6 class="text-muted">Confirmed</h6>
+                    <h4 class="text-info">{{ confirmed_orders }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 mb-2">
+            <div class="card text-center border-primary">
+                <div class="card-body">
+                    <h6 class="text-muted">Processing</h6>
+                    <h4 class="text-primary">{{ processing_orders }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 mb-2">
+            <div class="card text-center border-success">
+                <div class="card-body">
+                    <h6 class="text-muted">Delivered</h6>
+                    <h4 class="text-success">{{ delivered_orders }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 mb-2">
+            <div class="card text-center border-danger">
+                <div class="card-body">
+                    <h6 class="text-muted">Cancelled</h6>
+                    <h4 class="text-danger">{{ cancelled_orders }}</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Inventory -->
+    <h4 class="section-title">Inventory Analysis</h4>
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Recent Products</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in recent_products %}
+                            <tr>
+                                <td>{{ product.name }}</td>
+                                <td>₹{{ product.price }}</td>
+                                <td>{{ product.stock }}</td>
+                                <td>
+                                    {% if product.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">Inactive</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center">No products yet</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0">Low Stock Alert</h5>
+                </div>
+                <div class="card-body">
+                    {% if low_stock_products %}
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Stock</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in low_stock_products %}
+                            <tr>
+                                <td>{{ product.name }}</td>
+                                <td class="text-danger">{{ product.stock }}</td>
+                                <td>
+                                    <a href="{% url 'farmer_product_edit' product.id %}" class="btn btn-sm btn-primary">Restock</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p class="text-center text-muted">All products have sufficient stock</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Orders -->
+    <h4 class="section-title">Recent Orders</h4>
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Customer</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order_item in recent_orders %}
+                            <tr>
+                                <td>{{ order_item.order.order_number }}</td>
+                                <td>{{ order_item.product.name }}</td>
+                                <td>{{ order_item.quantity }}</td>
+                                <td>{{ order_item.order.customer_name }}</td>
+                                <td>
+                                    <span class="order-badge badge 
+                                        {% if order_item.order.order_status == 'pending' %}bg-warning
+                                        {% elif order_item.order.order_status == 'confirmed' %}bg-info
+                                        {% elif order_item.order.order_status == 'processing' %}bg-primary
+                                        {% elif order_item.order.order_status == 'shipped' %}bg-secondary
+                                        {% elif order_item.order.order_status == 'delivered' %}bg-success
+                                        {% else %}bg-danger{% endif %}">
+                                        {{ order_item.order.order_status|title }}
+                                    </span>
+                                </td>
+                                <td>{{ order_item.created_at|date:"Y-m-d" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center">No orders yet</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Market Intelligence Section -->
+    <h4 class="section-title">Market Intelligence</h4>
+    <div class="row mb-4">
+        <!-- Current Market -->
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Current Market Prices</h5>
+                </div>
+                <div class="card-body">
+                    {% if current_market_available %}
+                        {% if current_market_data %}
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Commodity</th>
+                                    <th>State</th>
+                                    <th>District</th>
+                                    <th>Market</th>
+                                    <th>Modal Price</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in current_market_data %}
+                                <tr>
+                                    <td>{{ record.commodity }}</td>
+                                    <td>{{ record.state }}</td>
+                                    <td>{{ record.district }}</td>
+                                    <td>{{ record.market }}</td>
+                                    <td>₹{{ record.modal_price|floatformat:2 }}</td>
+                                    <td>{{ record.arrival_date }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <small class="text-muted">Source: Government of India AGMARKNET | Showing {{ current_market_data|length }} of {{ current_market_total|default:"many" }} records</small>
+                        <div class="mt-2">
+                            <a href="{% url 'current_market' %}" class="btn btn-sm btn-primary">View All Records</a>
+                        </div>
+                        {% else %}
+                        <p class="text-muted">No current market data available. <a href="{% url 'current_market' %}">Refresh data</a></p>
+                        {% endif %}
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <strong>Current market integration not configured.</strong><br>
+                        Requires DATA_GOV_IN_API_KEY environment variable.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Historical Analysis -->
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Historical Analysis</h5>
+                </div>
+                <div class="card-body">
+                    {% if historical_available %}
+                    <p><strong>Dataset Range:</strong></p>
+                    <p>
+                        {{ historical_date_range.0|date:"Y-m-d" }} to {{ historical_date_range.1|date:"Y-m-d" }}
+                    </p>
+                    <p class="text-muted">Historical observed prices (2008-2017)</p>
+                    <a href="{% url 'historical_analysis' %}" class="btn btn-sm btn-info">View Historical Analysis</a>
+                    {% else %}
+                    <p class="text-muted">Historical dataset not available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- AI Forecast -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">AI Price Forecast</h5>
+                </div>
+                <div class="card-body">
+                    {% if forecast_available %}
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Model Information</h6>
+                            <ul class="list-unstyled">
+                                <li><strong>Algorithm:</strong> {{ forecast_info.model_type }}</li>
+                                <li><strong>Training Date:</strong> {{ forecast_info.training_date }}</li>
+                                <li><strong>Dataset Records:</strong> {{ forecast_info.dataset_records }}</li>
+                                <li><strong>MAE:</strong> {{ forecast_info.test_metrics.mae }}</li>
+                                <li><strong>RMSE:</strong> {{ forecast_info.test_metrics.rmse }}</li>
+                                <li><strong>R²:</strong> {{ forecast_info.test_metrics.r2 }}</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Available Forecasts</h6>
+                            <p class="text-muted">Generate 7-day, 30-day, or 90-day price forecasts for your crops.</p>
+                            <a href="{% url 'forecast' %}" class="btn btn-success">Generate Forecast</a>
+                        </div>
+                    </div>
+                    <hr>
+                    <p class="text-muted small">
+                        <strong>Note:</strong> Forecasts are ML predictions, not guaranteed actual market prices. 
+                        Use as guidance for decision-making.
+                    </p>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <strong>Forecasting model not available.</strong><br>
+                        Run: python manage.py train_forecast_model
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ML Model Information (Collapsible) -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <a data-bs-toggle="collapse" href="#modelInfo" class="text-decoration-none">
+                            ML Model Information
+                        </a>
+                    </h5>
+                </div>
+                <div class="collapse" id="modelInfo">
+                    <div class="card-body">
+                        {% if forecast_available %}
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Training Information</h6>
+                                <ul class="list-unstyled">
+                                    <li><strong>Algorithm:</strong> {{ forecast_info.model_type }}</li>
+                                    <li><strong>Dataset Date Range:</strong> {{ forecast_info.dataset_date_range }}</li>
+                                    <li><strong>Training Records:</strong> {{ forecast_info.train_records }}</li>
+                                    <li><strong>Test Records:</strong> {{ forecast_info.test_records }}</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Model Performance</h6>
+                                <ul class="list-unstyled">
+                                    <li><strong>MAE:</strong> {{ forecast_info.test_metrics.mae }}</li>
+                                    <li><strong>RMSE:</strong> {{ forecast_info.test_metrics.rmse }}</li>
+                                    <li><strong>R²:</strong> {{ forecast_info.test_metrics.r2 }}</li>
+                                    <li><strong>Baseline MAE:</strong> {{ forecast_info.baseline_metrics.mae }}</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <hr>
+                        <h6>Features Used</h6>
+                        <p class="text-muted">
+                            Crop, State, Market, Year, Month, Day, DayOfYear, Lag1, Lag7, Lag30, RollingMean7, RollingMean30
+                        </p>
+                        <p class="text-muted small">
+                            <strong>Leakage Audit:</strong> All checks PASS - Chronological split, no future data in features, 
+                            temporal separation maintained.
+                        </p>
+                        {% else %}
+                        <p class="text-muted">Model information not available</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="mb-3">Quick Actions</h5>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{% url 'farmer_products' %}" class="btn btn-primary">Manage Products</a>
+                        <a href="{% url 'farmer_product_add' %}" class="btn btn-success">Add Product</a>
+                        <a href="{% url 'farmer_orders' %}" class="btn btn-info">View Orders</a>
+                        <a href="{% url 'farmer_reports' %}" class="btn btn-warning">View Reports</a>
+                        <a href="{% url 'price_prediction' %}" class="btn btn-secondary">Price Prediction</a>
+                        <a href="{% url 'current_market' %}" class="btn btn-outline-primary">Current Market</a>
+                        <a href="{% url 'historical_analysis' %}" class="btn btn-outline-info">Historical Analysis</a>
+                        <a href="{% url 'forecast' %}" class="btn btn-outline-success">AI Forecast</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Monthly Revenue Chart
+    const revenueCtx = document.getElementById('revenueChart');
+    if (revenueCtx) {
+        try {
+            const labels = JSON.parse(revenueCtx.dataset.labels || '[]');
+            const data = JSON.parse(revenueCtx.dataset.data || '[]');
+            
+            // Check if there's any data
+            const hasData = data.some(value => value > 0);
+            
+            if (hasData) {
+                const revenueData = {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Revenue (₹)',
+                        data: data,
+                        backgroundColor: 'rgba(46, 125, 50, 0.6)',
+                        borderColor: 'rgba(46, 125, 50, 1)',
+                        borderWidth: 2,
+                        fill: true
+                    }]
+                };
+                
+                new Chart(revenueCtx.getContext('2d'), {
+                    type: 'line',
+                    data: revenueData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            } else {
+                // Show empty state message
+                revenueCtx.parentNode.innerHTML = '<div class="text-center text-muted py-5"><i class="bi bi-graph-down fs-1 mb-2"></i><p>No revenue yet. Start selling to see your revenue trends.</p></div>';
+            }
+        } catch (error) {
+            console.error('Error initializing revenue chart:', error);
+            revenueCtx.parentNode.innerHTML = '<div class="text-center text-danger py-5"><p>Error loading chart data.</p></div>';
+        }
+    }
+
+    // Order Status Chart
+    const orderStatusCtx = document.getElementById('orderStatusChart');
+    if (orderStatusCtx) {
+        try {
+            const pending = parseInt(orderStatusCtx.dataset.pending) || 0;
+            const confirmed = parseInt(orderStatusCtx.dataset.confirmed) || 0;
+            const processing = parseInt(orderStatusCtx.dataset.processing) || 0;
+            const shipped = parseInt(orderStatusCtx.dataset.shipped) || 0;
+            const delivered = parseInt(orderStatusCtx.dataset.delivered) || 0;
+            const cancelled = parseInt(orderStatusCtx.dataset.cancelled) || 0;
+            
+            const totalOrders = pending + confirmed + processing + shipped + delivered + cancelled;
+            
+            if (totalOrders > 0) {
+                new Chart(orderStatusCtx.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'],
+                        datasets: [{
+                            data: [pending, confirmed, processing, shipped, delivered, cancelled],
+                            backgroundColor: ['#ffc107', '#17a2b8', '#007bff', '#6c757d', '#28a745', '#dc3545'],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            } else {
+                // Show empty state message
+                orderStatusCtx.parentNode.innerHTML = '<div class="text-center text-muted py-5"><i class="bi bi-inbox fs-1 mb-2"></i><p>No orders yet. Orders will appear here once customers purchase your products.</p></div>';
+            }
+        } catch (error) {
+            console.error('Error initializing order status chart:', error);
+            orderStatusCtx.parentNode.innerHTML = '<div class="text-center text-danger py-5"><p>Error loading chart data.</p></div>';
+        }
+    }
+});
+</script>
+{% endblock %}
